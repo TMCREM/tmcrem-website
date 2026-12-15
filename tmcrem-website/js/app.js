@@ -1,0 +1,422 @@
+/* TMCREM website: renders pages from js/content.js and js/strings.js. No build step needed. */
+{
+const S = window.SITE, STR = window.STRINGS;
+const LANG_KEY = "tmcrem-lang";
+let lang = "en";
+try { lang = localStorage.getItem(LANG_KEY) || (navigator.language || "").toLowerCase().startsWith("yo") && "yo" || "en"; } catch (e) {}
+if (!STR[lang]) lang = "en";
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const t = k => esc(STR[lang][k] ?? STR.en[k] ?? k);
+const L = o => esc(o == null ? "" : typeof o === "string" ? o : (o[lang] || o.en || ""));
+const ext = (href, text, cls = "chip") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
+const pending = key => `<div class="pending"><strong>${t("pendingTitle")}</strong><p>${t(key)}</p></div>`;
+const demoTag = () => `<span class="badge-demo">${t("demoBadge")}</span>`;
+const orPending = (val, key) => val ? `${val.demo ? demoTag() : ""}<p>${L(val)}</p>` : pending(key);
+
+/* Ibadan time helpers. Dates/times in content are already Ibadan local time. */
+const TZ = S.church.timeZone;
+const locale = () => (lang === "yo" ? "yo-NG" : "en-NG");
+const toDate = (d, tm = "00:00") => new Date(`${d}T${tm}:00+01:00`);
+const fmtDate = (d, tm) => { try { return toDate(d, tm).toLocaleDateString(locale(), { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
+const fmtTime = tm => { try { return toDate("2026-01-01", tm).toLocaleTimeString(locale(), { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }) + " WAT"; } catch (e) { return tm + " WAT"; } };
+const fmtRange = (a, b) => {
+  const x = fmtTime(a);
+  if (!b) return x;
+  const y = fmtTime(b), sa = x.replace(/ WAT$/, ""), m = sa.match(/\s(\S+)$/), n = y.replace(/ WAT$/, "").match(/\s(\S+)$/);
+  return `${m && n && m[1] === n[1] ? sa.slice(0, -m[0].length) : sa} – ${y}`;
+};
+
+const pin = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" fill="#D4AF37"/></svg>`;
+
+/* Illustration: sunrise over Ibadan's rooftops, with a cross. Decorative. */
+const heroArt = `<svg viewBox="0 0 640 430" role="img" aria-label="Illustration: sunrise over the rooftops of Ibadan with a cross on a hill">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1F5B"/><stop offset=".55" stop-color="#123BC5"/><stop offset="1" stop-color="#e9c75a"/></linearGradient>
+ <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6"/><stop offset=".6" stop-color="#D4AF37"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></radialGradient>
+<clipPath id="clip"><rect width="640" height="430" rx="28"/></clipPath>
+</defs><g clip-path="url(#clip)">
+<rect width="640" height="430" fill="url(#sky)"/>
+<g fill="#fff" opacity=".7"><circle cx="70" cy="60" r="1.6"/><circle cx="150" cy="38" r="1.2"/><circle cx="520" cy="50" r="1.5"/><circle cx="590" cy="96" r="1.1"/><circle cx="420" cy="30" r="1.2"/></g>
+<g stroke="#f6e3a1" stroke-width="3" opacity=".35">${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (i + 1) / 12; return `<line x1="${320 - Math.cos(a) * 120}" y1="${300 - Math.sin(a) * 120}" x2="${320 - Math.cos(a) * 300}" y2="${300 - Math.sin(a) * 300}"/>`; }).join("")}</g>
+<circle cx="320" cy="300" r="120" fill="url(#sun)"/>
+<path d="M0 300 Q160 230 320 250 T640 280 V430 H0Z" fill="#1a3a9e" opacity=".75"/>
+<path d="M250 262 Q320 200 390 262Z" fill="#0f2a78"/>
+<rect x="314" y="150" width="12" height="80" rx="2" fill="#D4AF37"/><rect x="294" y="172" width="52" height="11" rx="2" fill="#D4AF37"/>
+<path d="M314 150h4v80h-4z" fill="#fff6d6" opacity=".7"/>
+<g>
+${[[0, 330, 90, 40], [80, 320, 110, 50], [180, 340, 80, 34], [250, 326, 120, 46], [360, 336, 90, 38], [440, 318, 110, 52], [540, 334, 100, 40]].map(([x, y, w, h]) => `
+ <path d="M${x} ${y + 18} L${x + w / 2} ${y - 10} L${x + w} ${y + 18}Z" fill="#8a5a2b"/>
+ <path d="M${x + w / 2} ${y - 10} L${x + w} ${y + 18} L${x + w / 2} ${y + 18}Z" fill="#6b4220"/>
+ <rect x="${x + 6}" y="${y + 18}" width="${w - 12}" height="${h + 60}" fill="#0B1F5B"/>
+ <rect x="${x + 6}" y="${y + 18}" width="${w - 12}" height="5" fill="#D4AF37" opacity=".55"/>
+ <rect x="${x + w / 2 - 9}" y="${y + 36}" width="18" height="18" rx="2" fill="#f6e3a1" opacity=".85"/>`).join("")}
+</g>
+<path d="M0 404 H640 V430 H0Z" fill="#081845"/>
+</g></svg>`;
+
+/* Navigation */
+const NAV = ["home", "about", "services", "visit", "departments", "events", "sermons", "live", "give", "contact"];
+const ROUTES = [...NAV, "search", "privacy"];
+
+const socialsChips = () => S.socials.map(s => ext(s.url, `${esc(s.label)} <span class="small" style="color:inherit;opacity:.8">${esc(s.handle)}</span>`)).join("");
+
+const servicesList = () => S.services.length
+  ? `<div class="svc">${S.services.map(s => `<div><b>${L(s.name)}</b><span>${L(s.day)} · ${fmtRange(s.start, s.end)}${s.end && s.end < s.start ? " (" + t("overnight") + ")" : ""}</span></div>`).join("")}</div><p class="small" style="margin-top:10px">${t("timeNote")} ${t("pending_sunday")}</p>`
+  : pending("pending_services");
+
+const contactBlock = () => {
+  const c = S.contact;
+  if (!c.phone && !c.whatsapp) return pending("pending_phone");
+  return `<div class="actions">
+    ${c.phone ? `<a class="btn" href="tel:${esc(c.phone.replace(/\s/g, ""))}">${t("callPastor")}: ${esc(c.phone)}</a>` : ""}
+    ${c.whatsapp ? ext("https://wa.me/" + c.whatsapp, `${t("whatsapp")}: ${esc(c.phone || "+" + c.whatsapp)}`, "btn ghost") : ""}
+  </div>${c.email ? `<p>Email: ${esc(c.email)}</p>` : ""}`;
+};
+
+const announcements = () => {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const list = S.announcements.filter(a => !a.until || a.until >= today);
+  return list.length ? `<section class="band alt" aria-labelledby="ann-h"><div><h2 id="ann-h">${t("announcements")}</h2><div class="grid">${list.map(a => `<article class="card"><span class="date">${esc(fmtDate(a.date))}</span><h3 style="margin-top:10px">${L(a.title)}</h3><p>${L(a.body)}</p></article>`).join("")}</div></div></section>` : "";
+};
+
+const DESIGN = document.documentElement.dataset.design || "";
+const PAGES = {
+  home: () => window.HOMES && HOMES[DESIGN] ? HOMES[DESIGN](H) : PAGES.classic(),
+  classic: () => `
+  <section class="hero" aria-labelledby="h1">
+    <div class="in">
+      <div class="text">
+        <p class="welcome">${t("welcome")}</p>
+        <h1 id="h1">${L(S.church.name)}</h1>
+        <p class="tag">${L(S.church.tagline)}</p>
+        <p class="lead">${t("heroLead")}</p>
+        <p class="addr">${pin}<span>${esc(S.church.address)}</span></p>
+        <div class="actions">
+          <a class="btn gold" href="#visit">${t("ctaVisit")}</a>
+          <a class="btn" href="#live">${t("ctaWatch")}</a>
+          <a class="btn ghost" href="#give">${t("ctaGive")}</a>
+          <a class="btn ghost" href="#contact">${t("ctaContact")}</a>
+        </div>
+      </div>
+      <div class="art">${heroArt}</div>
+    </div>
+  </section>
+  ${announcements()}
+  <section class="band alt" aria-labelledby="svc-h">
+    <div class="two">
+      <div><h2 id="svc-h">${t("servicesTitle")}</h2>${servicesList()}</div>
+      <div><h2>${t("findUs")}</h2><p>${esc(S.church.address)}</p><p class="small">${L(S.church.landmark)}</p>
+        <div class="actions">${ext(S.church.mapsUrl, t("directions"), "btn")}<a class="btn ghost" href="#visit">${t("nav_visit")}</a></div></div>
+    </div>
+  </section>
+  <section class="band" aria-label="${t("watchTitle")}, ${t("deptTitle")}, ${t("giveTitle")}">
+    <div class="grid">
+      <article class="card"><h3>${t("watchTitle")}</h3><p>${t("watchText")}</p><a class="btn sm" href="#live">${t("nav_live")}</a> <a class="btn sm ghost" href="#sermons">${t("nav_sermons")}</a></article>
+      <article class="card"><h3>${t("deptTitle")}</h3><p>${t("deptText")}</p><a class="btn sm" href="#departments">${t("getInvolved")}</a></article>
+      <article class="card"><h3>${t("giveTitle")}</h3><p>${t("giveText")}</p><a class="btn sm" href="#give">${t("ctaGive")}</a></article>
+    </div>
+  </section>
+  <section class="band navy" aria-labelledby="fol-h"><div><h2 id="fol-h">${t("followUs")}</h2><div class="chips">${socialsChips()}</div></div></section>`,
+
+  about: () => `
+  <section class="band"><div class="two">
+    <div><h1>${t("aboutTitle")}</h1><p class="lead">${L(S.church.name)}. <span lang="en">${esc(S.church.tagline.en)}</span>.</p>
+      <h2>${t("mission")}</h2>${orPending(S.about.mission, "pending_mission")}</div>
+    <div style="text-align:center"><img src="images/logo-360.webp" width="320" height="320" alt="TMCREM logo: a white dove over the globe, inside a ring reading The Mission of Christ Redeemer Ministry Int'l" loading="lazy"></div>
+  </div></section>
+  <section class="band alt"><div><h2>${t("beliefs")}</h2>
+    ${S.about.beliefs.length ? `${S.about.beliefs.some(b => b.demo) ? demoTag() : ""}<ul>${S.about.beliefs.map(b => `<li>${L(b)}</li>`).join("")}</ul>` : pending("pending_beliefs")}</div></section>
+  <section class="band"><div class="two">
+    <div class="photo">${t("photoSoon")}</div>
+    <div><h2>${t("leadership")}</h2><p class="small">${t("founders")}</p><h3>${L(S.church.founders)}</h3>${orPending(S.about.foundersBio, "pending_bio")}</div>
+  </div></section>
+  <section class="band alt"><div><h2>${t("history")}</h2>${orPending(S.about.history, "pending_history")}</div></section>`,
+
+  services: () => `
+  <section class="band"><div class="two">
+    <div><h1>${t("servicesTitle")}</h1>${servicesList()}</div>
+    <div class="card"><h2>${t("findUs")}</h2><p>${esc(S.church.address)}</p><p class="small">${L(S.church.landmark)}</p>
+      <div class="actions">${ext(S.church.mapsUrl, t("directions"), "btn")}</div>
+      <h3 style="margin-top:24px">${t("contactTitle")}</h3>${contactBlock()}</div>
+  </div></section>
+  <section class="band alt"><div class="grid">
+    <div><h3>${t("parking")}</h3>${orPending(S.visit.parking, "pending_parking")}</div>
+    <div><h3>${t("access")}</h3>${orPending(S.visit.accessibility, "pending_access")}</div>
+  </div></section>`,
+
+  visit: () => `
+  <section class="band"><div class="two">
+    <div><h1>${t("visitTitle")}</h1><p class="lead">${t("visitLead")}</p>
+      <p class="addr" style="display:flex;gap:10px">${pin}<span><b>${esc(S.church.address)}</b><br><span class="small">${L(S.church.landmark)}</span></span></p>
+      <div class="actions">${ext(S.church.mapsUrl, t("directions"), "btn")}<a class="btn ghost" href="#contact">${t("ctaContact")}</a></div></div>
+    <div><h2>${t("servicesTitle")}</h2>${servicesList()}</div>
+  </div></section>
+  <section class="band alt"><div class="grid">
+    <div class="card"><h3>${t("expect")}</h3>${orPending(S.visit.whatToExpect, "pending_expect")}</div>
+    <div class="card"><h3>${t("children")}</h3>${orPending(S.visit.children, "pending_children")}</div>
+    <div class="card"><h3>${t("parking")}</h3>${orPending(S.visit.parking, "pending_parking")}</div>
+    <div class="card"><h3>${t("access")}</h3>${orPending(S.visit.accessibility, "pending_access")}</div>
+  </div></section>`,
+
+  departments: () => `
+  <section class="band"><div><h1>${t("deptTitle")}</h1><p class="lead">${t("deptText")}</p>
+    <div class="grid" style="margin-top:20px">${S.departments.map(d => `
+      <article class="card" id="dept-${esc(d.id)}"><h2 style="font-size:24px">${L(d.name)}</h2>${orPending(d.description, "pending_dept")}
+        <div class="actions" style="margin-top:14px"><a class="btn sm" href="#contact" data-dept="${esc(d.id)}">${t("interestBtn")}</a></div></article>`).join("")}
+    </div></div></section>`,
+
+  events: () => {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    const up = S.events.filter(e => (e.endDate || e.date) >= today).sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+    return `<section class="band"><div><h1>${t("eventsTitle")}</h1><p class="small">${t("timeNote")}</p>
+      ${up.length ? up.map(e => `<article class="item"><span><span class="date">${esc(fmtDate(e.date, e.start))}</span></span>
+        <h2 style="font-size:24px;margin-top:6px">${L(e.title)}</h2>
+        <p class="meta">${e.start ? fmtRange(e.start, e.end) : ""}${e.location ? " · " + esc(e.location) : ""}</p>
+        ${e.description ? `<p>${L(e.description)}</p>` : ""}${e.registerUrl ? ext(e.registerUrl, t("register"), "btn sm") : ""}</article>`).join("")
+      : `<div class="empty"><p>${t("eventsEmpty")}</p><div class="chips" style="justify-content:center">${socialsChips()}</div></div>`}</div></section>`;
+  },
+
+  sermons: () => `
+  <section class="band"><div><h1>${t("sermonsTitle")}</h1>
+    ${S.sermons.length ? `<label for="sq">${t("sermonSearch")}</label><input id="sq" type="search" autocomplete="off"><div id="slist" aria-live="polite"></div>`
+      : `<div class="empty"><p>${t("sermonsEmpty")}</p>${ext(S.live.youtube, t("openYoutube"), "btn")}</div>`}
+  </div></section>`,
+
+  live: () => `
+  <section class="band"><div class="two">
+    <div><h1>${t("liveTitle")}</h1>
+      <p><span class="dot ${S.live.isLive ? "on" : ""}"></span><b>${S.live.isLive ? t("liveOn") : t("liveOff")}</b></p>
+      ${S.live.isLive ? "" : `<p>${t("liveOffText")}</p>`}
+      <div class="actions">${ext(S.live.youtube, t("openYoutube"), "btn")}${ext(S.live.facebook, t("openFacebook"), "btn ghost")}</div>
+      <p class="small" style="margin-top:16px">${t("liveData")}</p></div>
+    <div class="live-box">${S.live.isLive && S.live.embedUrl
+      ? `<iframe src="${esc(S.live.embedUrl)}" title="${t("liveTitle")}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+      : `<div><p style="font-family:var(--serif);font-size:28px;color:#D4AF37;margin:0 auto 8px">${L(S.church.tagline)}</p><p style="margin:auto">${t("liveOff")}</p></div>`}</div>
+  </div></section>
+  <section class="band alt"><div><h2>${t("servicesTitle")}</h2>${servicesList()}</div></section>`,
+
+  give: () => {
+    const g = S.giving;
+    return `<section class="band"><div class="two">
+      <div><h1>${t("giveTitle")}</h1><p class="lead">${t("giveLead")}</p>
+        <h2 style="font-size:24px">${t("giveHow")}</h2>
+        <ol class="steps"><li>${t("giveStep1")}</li><li>${t("giveStep2")}</li><li>${t("giveStep3")}</li><li>${t("giveStep4")}</li></ol></div>
+      <div class="acct" role="group" aria-label="${t("acctNumber")}">
+        <dl>
+          <div><dt>${t("bank")}</dt><dd class="nm">${esc(g.method)}</dd></div>
+          <div><dt>${t("acctNumber")}</dt><dd><span class="num" id="acct-num">${esc(g.accountNumber)}</span><button class="copy" type="button" data-copy="${esc(g.accountNumber)}">${t("copy")}</button></dd></div>
+          <div><dt>${t("acctName")}</dt><dd><span class="nm">${esc(g.accountName)}</span><button class="copy" type="button" data-copy="${esc(g.accountName)}">${t("copy")}</button></dd></div>
+        </dl>
+        <p class="small" role="status" id="copy-status" style="color:#dbe3ff;margin:14px 0 0"></p>
+      </div>
+    </div></section>
+    <section class="band alt"><div><h2>${t("giveCats")}</h2>
+      <div class="grid">${g.categories.map(c => `<article class="card cat"><h3>${L(c.name)}</h3><p class="small">${t("narration")}</p><p><code>${esc(c.narration)}</code></p></article>`).join("")}</div>
+      <p class="warn" style="margin-top:20px">${t("giveSafety")}</p></div></section>`;
+  },
+
+  contact: () => `
+  <section class="band"><div class="two">
+    <div><h1>${t("contactTitle")}</h1>${contactBlock()}
+      <h2 style="margin-top:28px;font-size:24px">${t("findUs")}</h2><p>${esc(S.church.address)}</p>${ext(S.church.mapsUrl, t("directions"), "btn sm")}
+      <h2 style="margin-top:28px;font-size:24px">${t("followUs")}</h2><div class="chips">${socialsChips()}</div></div>
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="${t("contactTitle")}">
+        ${["contact", "prayer", "interest"].map((f, i) => `<button type="button" role="tab" id="tab-${f}" aria-controls="form-wrap" aria-selected="${i === 0}" data-form="${f}">${t(f === "contact" ? "formContact" : f === "prayer" ? "formPrayer" : "formInterest")}</button>`).join("")}
+      </div>
+      <div id="form-wrap" role="tabpanel"></div>
+    </div>
+  </div></section>`,
+
+  search: () => `
+  <section class="band"><div><h1>${t("searchTitle")}</h1>
+    <label for="q">${t("searchLabel")}</label><input id="q" type="search" autocomplete="off">
+    <div id="results" aria-live="polite" style="margin-top:16px"></div></div></section>`,
+
+  privacy: () => lang === "yo"
+    ? `<section class="band"><div><h1>${t("privacyTitle")}</h1><p class="small">${t("yoDraft")}</p>
+      <p>Ojú-ìwé yìí kò tọ́jú ohunkóhun tí o kọ. Nígbà tí o bá fi fọ́ọ̀mù ránṣẹ́, WhatsApp yóò ṣí pẹ̀lú iṣẹ́ rẹ, ìwọ fúnra rẹ ni yóò tẹ Send sí nọ́mbà pásítọ̀ (+234 803 826 4465). Èdè tí o yàn nìkan ni a ń rántí lórí ẹ̀rọ rẹ.</p>
+      <p>Pásítọ̀ àti àwọn alákòóso ìjọ nìkan ni yóò rí iṣẹ́ rẹ. A kì yóò fi hàn lórí ojú-ìwé yìí tàbí fún ẹlòmíì. O lè ní kí alákòóso ìjọ pa àlàyé rẹ rẹ́ nígbàkigbà nípa pípè tàbí kíkọ sí +234 803 826 4465 lórí WhatsApp.</p></div></section>`
+    : `<section class="band"><div><h1>${t("privacyTitle")}</h1>
+      <p class="lead">Draft notice for TMCREM to review with a qualified adviser.</p>
+      <h2 style="font-size:24px">How the forms work</h2>
+      <p>This website does not store anything you type. When you send a contact message, prayer request or department request, WhatsApp opens on your device with your message ready, addressed to the pastor's number (+234 803 826 4465). Nothing is sent until you press Send in WhatsApp yourself. WhatsApp's own privacy terms apply to messages sent there.</p>
+      <p>The site only remembers your language choice (English or Yoruba) in your own browser. There are no analytics, adverts or tracking cookies.</p>
+      <ul><li><b>What we receive:</b> your name, any phone number or email you add, and your message or prayer request.</li>
+      <li><b>Why:</b> only to respond to you, pray with you, or connect you with a department.</li>
+      <li><b>Who can see it:</b> only the pastor and the church's admins. Your details are not shown on the website or shared with anyone else.</li>
+      <li><b>How long:</b> to be decided by the church.</li>
+      <li><b>Deleting your details:</b> you can ask a church admin to delete your information at any time, for example by calling or sending a WhatsApp message to +234 803 826 4465.</li></ul>
+      <p class="small">The church should review this notice, including obligations under the Nigeria Data Protection Act 2023, with a qualified adviser. This page does not claim legal compliance.</p></div></section>`,
+
+  notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
+};
+
+const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
+
+/* Forms: nothing is stored on the website. A completed form opens WhatsApp with the message ready,
+   addressed to the pastor's number, and the visitor presses Send in WhatsApp themselves. */
+let prefDept = "";
+const field = (id, label, type = "text", req = true) => `<div><label for="${id}">${t(label)}${req ? "" : ` <span class="small">(${t("optional")})</span>`}</label>${type === "textarea" ? `<textarea id="${id}" name="${id}" ${req ? "required" : ""}></textarea>` : `<input id="${id}" name="${id}" type="${type}" ${req ? "required" : ""} autocomplete="${id === "f-name" ? "name" : "off"}">`}</div>`;
+const FORM_TITLE = { contact: "formContact", prayer: "formPrayer", interest: "formInterest" };
+const renderForm = kind => {
+  const wrap = document.getElementById("form-wrap");
+  if (!wrap) return;
+  document.querySelectorAll("[data-form]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.form === kind)));
+  wrap.setAttribute("aria-labelledby", "tab-" + kind);
+  const wa = S.contact.whatsapp;
+  wrap.innerHTML = `<form id="f" data-kind="${kind}" novalidate>
+    <p class="small" style="margin:0">${t("formNote")}</p>
+    ${field("f-name", "name")}
+    ${field("f-reach", "phoneOrEmail", "text", false)}
+    ${kind === "interest" ? `<div><label for="f-dept">${t("department")}</label><select id="f-dept" name="f-dept">${S.departments.map(d => `<option value="${esc(d.id)}" ${d.id === prefDept ? "selected" : ""}>${L(d.name)}</option>`).join("")}</select></div>` : ""}
+    ${field("f-msg", kind === "prayer" ? "prayer" : "message", "textarea", kind !== "interest")}
+    <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" id="f-consent" required> <span>${t("consent")} <a href="#privacy">${t("nav_privacy")}</a></span></label>
+    <div><button class="btn" type="submit" ${wa ? "" : "disabled"}>${t("sendWa")}</button></div>
+    <div id="f-status" role="status" aria-live="polite"></div>
+  </form>`;
+  document.getElementById("f").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const f = ev.target, st = document.getElementById("f-status");
+    if (document.getElementById("f-web").value) return; // honeypot: likely spam
+    const ok = [...f.querySelectorAll("[required]")].every(el => el.type === "checkbox" ? el.checked : el.value.trim());
+    if (!ok) { st.className = "status err"; st.textContent = STR[lang].required; return; }
+    const v = id => (document.getElementById(id)?.value || "").trim();
+    const dept = S.departments.find(d => d.id === v("f-dept"));
+    const lines = [`TMCREM website: ${STR.en[FORM_TITLE[kind]]}`, `Name: ${v("f-name")}`];
+    if (v("f-reach")) lines.push(`Contact: ${v("f-reach")}`);
+    if (dept) lines.push(`Department: ${dept.name.en}`);
+    if (v("f-msg")) lines.push("", v("f-msg"));
+    const url = `https://wa.me/${S.contact.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+    st.className = "status";
+    st.innerHTML = `<p style="margin:0 0 10px">${t("waReady")}</p><a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">${t("waOpen")}</a>`;
+    try { window.open(url, "_blank", "noopener"); } catch (e) {}
+  });
+};
+
+/* Sermon search */
+const renderSermons = q => {
+  const box = document.getElementById("slist");
+  if (!box) return;
+  q = (q || "").toLowerCase().trim();
+  const list = S.sermons.filter(s => !q || [s.title, s.speaker, s.series].join(" ").toLowerCase().includes(q)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  box.innerHTML = list.length ? list.map(s => `<article class="item"><span><span class="date">${esc(fmtDate(s.date))}</span></span>
+    <h2 style="font-size:22px;margin-top:6px">${esc(s.title)}</h2>
+    <p class="meta">${s.speaker ? t("speaker") + ": " + esc(s.speaker) : ""}${s.series ? " · " + t("series") + ": " + esc(s.series) : ""}</p>
+    <div class="actions">${s.videoUrl ? ext(s.videoUrl, t("watchVideo"), "btn sm") : ""}${s.audioUrl ? ext(s.audioUrl, t("listen"), "btn sm ghost") : ""}</div></article>`).join("")
+    : `<p class="empty">${t("sermonsNone")}</p>`;
+};
+
+/* Site search: indexes the text of every page in the current language */
+const runSearch = q => {
+  const box = document.getElementById("results");
+  if (!box) return;
+  q = (q || "").toLowerCase().trim();
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  const tmp = document.createElement("div");
+  const hits = ROUTES.filter(r => r !== "search").map(r => {
+    tmp.innerHTML = PAGES[r]();
+    tmp.querySelectorAll("svg").forEach(s => s.remove());
+    const text = tmp.textContent.replace(/\s+/g, " ").trim();
+    const i = text.toLowerCase().indexOf(q);
+    return i < 0 ? null : { r, snip: text.slice(Math.max(0, i - 60), i + 100) };
+  }).filter(Boolean);
+  box.innerHTML = hits.length ? hits.map(h => `<article class="item"><h2 style="font-size:20px"><a href="#${h.r}">${TITLES[h.r] ? t(TITLES[h.r]) : t("nav_home")}</a></h2><p class="meta">…${esc(h.snip)}…</p></article>`).join("") : `<p>${t("searchNone")}</p>`;
+};
+
+/* Shell: nav, footer, notices, language */
+const renderNav = route => {
+  document.getElementById("nav").innerHTML = `<ul>${NAV.map(r => `<li><a href="#${r}" ${r === route ? 'aria-current="page"' : ""}>${t("nav_" + r)}</a></li>`).join("")}</ul>`;
+};
+const H = { get lang() { return lang; }, S, t, L, esc, ext, pin, heroArt, fmtTime, fmtRange, fmtDate, servicesList, socialsChips, announcements, contactBlock };
+const renderFoot = () => {
+  document.getElementById("foot").innerHTML = `<div class="wrap">
+    <div>${DESIGN ? `<img class="seal-f" src="images/logo-96.webp" width="84" height="84" alt="">` : ""}<h2>TMCREM</h2><p style="color:#fff;font-weight:600">${L(S.church.name)}</p><p>${L(S.church.tagline)}</p></div>
+    <div><h2>${t("findUs")}</h2><p>${esc(S.church.address)}</p>${ext(S.church.mapsUrl, t("directions"), "")}</div>
+    <div><h2>${t("menu")}</h2><ul>${[...NAV.slice(1), "privacy"].map(r => `<li><a href="#${r}">${t("nav_" + r)}</a></li>`).join("")}</ul></div>
+    <div><h2>${t("followUs")}</h2><ul>${S.socials.map(s => `<li>${ext(s.url, esc(s.label), "")}</li>`).join("")}</ul></div>
+  </div><p class="base">© ${new Date().getFullYear()} ${L(S.church.name)}. ${t("footerNote")}</p>`;
+};
+const renderNotices = () => {
+  const n = [];
+  if (lang === "yo") n.push(`<div class="notice">${t("yoDraft")}</div>`);
+  if (!navigator.onLine) n.push(`<div class="notice off">${t("offline")}</div>`);
+  document.getElementById("notices").innerHTML = n.join("");
+};
+const applyLang = () => {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  document.getElementById("skip").textContent = STR[lang].skip;
+  document.getElementById("menu-label").textContent = STR[lang].menu;
+  document.getElementById("search-link").setAttribute("aria-label", STR[lang].nav_search);
+  document.getElementById("lang").setAttribute("aria-label", STR[lang].langLabel);
+  document.getElementById("logo-tag").textContent = S.church.tagline[lang] || S.church.tagline.en;
+};
+
+const current = () => { const h = location.hash.slice(1); return h === "" ? "home" : h; };
+const render = (focus) => {
+  let route = current();
+  if (route === "main") return;
+  const known = ROUTES.includes(route);
+  const main = document.getElementById("main");
+  main.innerHTML = (known ? PAGES[route] : PAGES.notfound)();
+  if (DESIGN && route !== "home") {
+    const h = main.querySelector("h1");
+    if (h) {
+      const m = document.createElement("header"); m.className = "mast";
+      m.innerHTML = `<div><p class="kicker">TMCREM · ${esc(S.church.tagline[lang] || S.church.tagline.en)}</p></div>`;
+      m.firstChild.appendChild(h); main.prepend(m);
+    }
+  }
+  renderNav(route); renderNotices();
+  document.title = (TITLES[route] ? STR[lang][TITLES[route]] + " | " : "") + "TMCREM | " + S.church.name.en;
+  if (route === "contact") renderForm(prefDept ? "interest" : "contact");
+  if (route === "sermons") renderSermons("");
+  document.getElementById("nav").classList.remove("open");
+  document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
+  if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+};
+
+document.getElementById("lang").addEventListener("click", e => {
+  const b = e.target.closest("[data-lang]");
+  if (!b || b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (err) {}
+  applyLang(); renderFoot(); render(false);
+});
+document.getElementById("menu-btn").addEventListener("click", e => {
+  const nav = document.getElementById("nav"), open = !nav.classList.contains("open");
+  nav.classList.toggle("open", open);
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
+document.getElementById("main").addEventListener("click", e => {
+  const tab = e.target.closest("[data-form]");
+  if (tab) { renderForm(tab.dataset.form); return; }
+  const d = e.target.closest("[data-dept]");
+  if (d) { prefDept = d.dataset.dept; if (current() === "contact") renderForm("interest"); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const st = document.getElementById("copy-status");
+    Promise.resolve().then(() => navigator.clipboard.writeText(c.dataset.copy))
+      .then(() => { c.textContent = STR[lang].copied; st.textContent = STR[lang].copied + ": " + c.dataset.copy; setTimeout(() => { c.textContent = STR[lang].copy; }, 2000); })
+      .catch(() => { st.textContent = STR[lang].copyFail; });
+  }
+});
+document.getElementById("main").addEventListener("input", e => {
+  if (e.target.id === "sq") renderSermons(e.target.value);
+  if (e.target.id === "q") runSearch(e.target.value);
+});
+document.getElementById("main").addEventListener("keydown", e => {
+  if (!e.target.matches('[role="tab"]') || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const tabs = [...document.querySelectorAll('[role="tab"]')], i = tabs.indexOf(e.target);
+  const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+  n.focus(); renderForm(n.dataset.form);
+});
+window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
+window.addEventListener("online", renderNotices);
+window.addEventListener("offline", renderNotices);
+
+applyLang(); renderFoot(); render(false);
+}
