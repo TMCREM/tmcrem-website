@@ -1,0 +1,33 @@
+{
+  "giving": {
+    "method": "OPay",
+    "accountNumber": "8038264465",
+    "accountName": "Adebayo John Adejare",
+    "categories": [
+      {
+        "id": "tithe",
+        "name": {
+          "en": "Tithe",
+          "yo": "Ìdámẹ́wàá"
+        },
+        "narration": "TITHE"
+      },
+      {
+        "id": "offering",
+        "name": {
+          "en": "Offering",
+          "yo": "Ọrẹ"
+        },
+        "narration": "OFFERING"
+      },
+      {
+        "id": "donation",
+        "name": {
+          "en": "Donation",
+          "yo": "Ẹ̀bùn"
+        },
+        "narration": "DONATION"
+      }
+    ]
+  }
+}

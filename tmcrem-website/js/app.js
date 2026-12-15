@@ -1,5 +1,7 @@
-/* TMCREM website: renders pages from js/content.js and js/strings.js. No build step needed. */
-{
+/* TMCREM website: renders pages from the content/*.json files (edited in the admin page at /admin)
+   and the interface words in js/strings.js. No build step needed. */
+const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving"];
+const startSite = () => {
 const S = window.SITE, STR = window.STRINGS;
 const LANG_KEY = "tmcrem-lang";
 let lang = "en";
@@ -12,7 +14,8 @@ const L = o => esc(o == null ? "" : typeof o === "string" ? o : (o[lang] || o.en
 const ext = (href, text, cls = "chip") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
 const pending = key => `<div class="pending"><strong>${t("pendingTitle")}</strong><p>${t(key)}</p></div>`;
 const demoTag = () => `<span class="badge-demo">${t("demoBadge")}</span>`;
-const orPending = (val, key) => val ? `${val.demo ? demoTag() : ""}<p>${L(val)}</p>` : pending(key);
+const has = v => !!v && (typeof v === "string" ? v.trim() !== "" : !!((v.en || "").trim() || (v.yo || "").trim()));
+const orPending = (val, key) => has(val) ? `${val.demo ? demoTag() : ""}<p>${L(val)}</p>` : pending(key);
 
 /* Ibadan time helpers. Dates/times in content are already Ibadan local time. */
 const TZ = S.church.timeZone;
@@ -123,12 +126,12 @@ const PAGES = {
   <section class="band"><div class="two">
     <div><h1>${t("aboutTitle")}</h1><p class="lead">${L(S.church.name)}. <span lang="en">${esc(S.church.tagline.en)}</span>.</p>
       <h2>${t("mission")}</h2>${orPending(S.about.mission, "pending_mission")}</div>
-    <div style="text-align:center"><img src="images/logo-360.webp" width="320" height="320" alt="TMCREM logo: a white dove over the globe, inside a ring reading The Mission of Christ Redeemer Ministry Int'l" loading="lazy"></div>
+    ${has(S.about.churchPhoto) ? `<img src="${esc(S.about.churchPhoto)}" alt="TMCREM church" loading="lazy" style="width:100%;border-radius:var(--r);object-fit:cover;aspect-ratio:4/3">` : `<div style="text-align:center"><img src="images/logo-360.webp" width="320" height="320" alt="TMCREM logo: a white dove over the globe, inside a ring reading The Mission of Christ Redeemer Ministry Int'l" loading="lazy"></div>`}
   </div></section>
   <section class="band alt"><div><h2>${t("beliefs")}</h2>
-    ${S.about.beliefs.length ? `${S.about.beliefs.some(b => b.demo) ? demoTag() : ""}<ul>${S.about.beliefs.map(b => `<li>${L(b)}</li>`).join("")}</ul>` : pending("pending_beliefs")}</div></section>
+    ${(S.about.beliefs || []).filter(has).length ? `${S.about.beliefs.some(b => b.demo) ? demoTag() : ""}<ul>${S.about.beliefs.filter(has).map(b => `<li>${L(b)}</li>`).join("")}</ul>` : pending("pending_beliefs")}</div></section>
   <section class="band"><div class="two">
-    <div class="photo">${t("photoSoon")}</div>
+    ${has(S.about.foundersPhoto) ? `<img src="${esc(S.about.foundersPhoto)}" alt="${L(S.church.founders)}" loading="lazy" style="width:100%;border-radius:var(--r);object-fit:cover;aspect-ratio:4/3">` : `<div class="photo">${t("photoSoon")}</div>`}
     <div><h2>${t("leadership")}</h2><p class="small">${t("founders")}</p><h3>${L(S.church.founders)}</h3>${orPending(S.about.foundersBio, "pending_bio")}</div>
   </div></section>
   <section class="band alt"><div><h2>${t("history")}</h2>${orPending(S.about.history, "pending_history")}</div></section>`,
@@ -330,7 +333,7 @@ const runSearch = q => {
 const renderNav = route => {
   document.getElementById("nav").innerHTML = `<ul>${NAV.map(r => `<li><a href="#${r}" ${r === route ? 'aria-current="page"' : ""}>${t("nav_" + r)}</a></li>`).join("")}</ul>`;
 };
-const H = { get lang() { return lang; }, S, t, L, esc, ext, pin, heroArt, fmtTime, fmtRange, fmtDate, servicesList, socialsChips, announcements, contactBlock };
+const H = { get lang() { return lang; }, has, S, t, L, esc, ext, pin, heroArt, fmtTime, fmtRange, fmtDate, servicesList, socialsChips, announcements, contactBlock };
 const renderFoot = () => {
   document.getElementById("foot").innerHTML = `<div class="wrap">
     <div>${DESIGN ? `<img class="seal-f" src="images/logo-96.webp" width="84" height="84" alt="">` : ""}<h2>TMCREM</h2><p style="color:#fff;font-weight:600">${L(S.church.name)}</p><p>${L(S.church.tagline)}</p></div>
@@ -419,4 +422,14 @@ window.addEventListener("online", renderNotices);
 window.addEventListener("offline", renderNotices);
 
 applyLang(); renderFoot(); render(false);
-}
+};
+
+/* Load the church content, then draw the site. */
+window.SITE = {};
+Promise.all(CONTENT_FILES.map(f => fetch(`content/${f}.json`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  .then(parts => { parts.forEach(p => Object.assign(window.SITE, p)); startSite(); })
+  .catch(() => {
+    document.getElementById("main").innerHTML = `<section class="band"><div><h1>TMCREM</h1>
+      <p>The website could not load. Please check your connection and refresh the page.</p>
+      <p>No. 2 Najimudeen Street, behind Dewise Hotel, Odo Ona Elewe, Ibadan, Nigeria</p></div></section>`;
+  });

@@ -1,0 +1,49 @@
+{
+  "church": {
+    "name": {
+      "en": "The Mission Of Christ Redeemer Ministry Int'l",
+      "yo": "The Mission Of Christ Redeemer Ministry Int'l"
+    },
+    "short": "TMCREM",
+    "tagline": {
+      "en": "WORSHIP | WORD | POWER",
+      "yo": "ÌJỌSÌN | Ọ̀RỌ̀ | AGBÁRA"
+    },
+    "founders": {
+      "en": "Pastor and Pastor Mrs. John Adejare Adebayo",
+      "yo": "Pásítọ̀ àti Pásítọ̀ (Ìyá) John Adejare Adebayo"
+    },
+    "address": "No. 2 Najimudeen Street, behind Dewise Hotel, Odo Ona Elewe, Ibadan, Nigeria",
+    "landmark": {
+      "en": "Behind Dewise Hotel, Odo Ona Elewe",
+      "yo": "Lẹ́yìn Dewise Hotel, Odò Ọ̀nà Ẹlẹ́wẹ̀"
+    },
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dewise%20Hotel%2C%20Odo%20Ona%20Elewe%2C%20Ibadan%2C%20Nigeria",
+    "timeZone": "Africa/Lagos"
+  },
+  "contact": {
+    "phone": "+234 803 826 4465",
+    "whatsapp": "2348038264465",
+    "email": null
+  },
+  "socials": [
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "handle": "@tmcrem",
+      "url": "https://youtube.com/@tmcrem?si=PQEkDDgzWGiEhBoY"
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "handle": "TMCREM",
+      "url": "https://www.facebook.com/share/1HMdZrYBW8/"
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "handle": "TMCREM",
+      "url": "https://vm.tiktok.com/ZS9a2QYequWcW-bQHjP/"
+    }
+  ]
+}

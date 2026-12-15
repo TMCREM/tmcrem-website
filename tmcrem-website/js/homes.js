@@ -72,7 +72,7 @@ HOMES.editorial = H => {
   ${H.announcements()}
   <section class="band" aria-labelledby="dp-h"><div>
     <div class="head"><h2 id="dp-h">${H.t("deptTitle")}</h2><a class="btn ghost sm" href="#departments">${H.t("seeAll")} →</a></div>
-    <div class="ed-depts">${S.departments.map(d => `<article><h3>${H.L(d.name)}</h3>${d.description ? `<p>${H.L(d.description)}</p>` : ""}<a href="#departments">${H.t("getInvolved")} →</a></article>`).join("")}</div>
+    <div class="ed-depts">${S.departments.map(d => `<article><h3>${H.L(d.name)}</h3>${H.has(d.description) ? `<p>${H.L(d.description)}</p>` : ""}<a href="#departments">${H.t("getInvolved")} →</a></article>`).join("")}</div>
     <p class="small"><span class="badge-demo">${H.t("demoBadge")}</span></p></div></section>
   <section class="band alt"><div class="ed-split">
     <div><h2>${H.t("findUs")}</h2><p class="lead" style="color:var(--ink)">${H.esc(S.church.address)}</p>${H.ext(S.church.mapsUrl, H.t("directions"), "btn")}</div>
@@ -110,7 +110,7 @@ HOMES.sunrise = H => {
     <p class="small" style="text-align:center">${H.t("timeNote")} ${H.t("pending_sunday")}</p></div></section>
   <section class="band alt" aria-labelledby="dp-h"><div>
     <h2 id="dp-h" style="text-align:center">${H.t("deptLead")}</h2>
-    <div class="grid">${S.departments.map(d => `<article class="card sr-dept"><h3>${H.L(d.name)}</h3>${d.description ? `<p>${H.L(d.description)}</p>` : ""}<a class="btn sm ghost" href="#departments">${H.t("getInvolved")}</a></article>`).join("")}</div>
+    <div class="grid">${S.departments.map(d => `<article class="card sr-dept"><h3>${H.L(d.name)}</h3>${H.has(d.description) ? `<p>${H.L(d.description)}</p>` : ""}<a class="btn sm ghost" href="#departments">${H.t("getInvolved")}</a></article>`).join("")}</div>
     <p class="small" style="text-align:center;margin-top:12px"><span class="badge-demo">${H.t("demoBadge")}</span></p></div></section>
   <section class="band sr-cta"><div style="text-align:center">
     <h2>${H.t("visitTitle")}</h2><p class="lead" style="margin-inline:auto">${H.esc(S.church.address)}</p>
