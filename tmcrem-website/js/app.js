@@ -1,6 +1,6 @@
 /* TMCREM website: renders pages from the content/*.json files (edited in the separate TMCREM admin site, folder tmcrem-admin/)
    and the interface words in js/strings.js. No build step needed. */
-const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving"];
+const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving", "gallery"];
 const startSite = () => {
 const S = window.SITE, STR = window.STRINGS;
 const LANG_KEY = "tmcrem-lang";
@@ -58,8 +58,23 @@ ${[[0, 330, 90, 40], [80, 320, 110, 50], [180, 340, 80, 34], [250, 326, 120, 46]
 <path d="M0 404 H640 V430 H0Z" fill="#081845"/>
 </g></svg>`;
 
+/* Gallery: newest first; photos without a picture are skipped. */
+const galleryPhotos = () => ((S.gallery && S.gallery.photos) || []).filter(p => p && p.image)
+  .map((p, i) => ({ ...p, _i: i })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || a._i - b._i);
+let lbIndex = 0;
+const showPhoto = (i) => {
+  const photos = galleryPhotos(), d = document.getElementById("lightbox");
+  if (!photos.length || !d) return;
+  lbIndex = (i + photos.length) % photos.length;
+  const p = photos[lbIndex], img = document.getElementById("lb-img");
+  const cap = p.caption == null ? "" : typeof p.caption === "string" ? p.caption : (p.caption[lang] || p.caption.en || "");
+  img.src = p.image; img.alt = cap;
+  document.getElementById("lb-cap").textContent = [cap, p.album].filter(Boolean).join(" · ") + ` (${lbIndex + 1}/${photos.length})`;
+  if (!d.open) d.showModal();
+};
+
 /* Navigation */
-const NAV = ["home", "about", "services", "visit", "departments", "events", "sermons", "live", "give", "contact"];
+const NAV = ["home", "about", "services", "visit", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
 const ROUTES = [...NAV, "search", "privacy"];
 
 const socialsChips = () => S.socials.map(s => ext(s.url, `${esc(s.label)} <span class="small" style="color:inherit;opacity:.8">${esc(s.handle)}</span>`)).join("");
@@ -180,6 +195,19 @@ const PAGES = {
       : `<div class="empty"><p>${t("eventsEmpty")}</p><div class="chips" style="justify-content:center">${socialsChips()}</div></div>`}</div></section>`;
   },
 
+  gallery: () => {
+    const g = S.gallery || {}, photos = galleryPhotos();
+    return `
+  <section class="band"><div><h1>${t("galleryTitle")}</h1>
+    ${has(g.intro) ? `<p>${L(g.intro)}</p>` : ""}
+    ${photos.length ? `<ul class="gallery">${photos.map((p, i) => `<li><button type="button" data-photo="${i}" aria-label="${L(p.caption) || t("galleryOpen")}">
+      <img src="${esc(p.image)}" alt="${L(p.caption)}" loading="lazy"></button>${has(p.caption) || p.album ? `<p class="small">${has(p.caption) ? L(p.caption) : ""}${p.album ? `<span class="album">${esc(p.album)}</span>` : ""}</p>` : ""}</li>`).join("")}</ul>`
+      : `<div class="empty"><p>${t("galleryEmpty")}</p></div>`}
+  </div></section>
+  <dialog id="lightbox" aria-label="${t("galleryTitle")}"><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+    <div class="lb-bar"><button type="button" class="btn sm ghost" data-lb="-1">‹ ${t("galleryPrev")}</button><button type="button" class="btn sm" data-lb="close">${t("galleryClose")}</button><button type="button" class="btn sm ghost" data-lb="1">${t("galleryNext")} ›</button></div></dialog>`;
+  },
+
   sermons: () => `
   <section class="band"><div><h1>${t("sermonsTitle")}</h1>
     ${S.sermons.length ? `<label for="sq">${t("sermonSearch")}</label><input id="sq" type="search" autocomplete="off"><div id="slist" aria-live="polite"></div>`
@@ -256,7 +284,7 @@ const PAGES = {
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
 };
 
-const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
+const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
 
 /* Forms: nothing is stored on the website. A completed form opens WhatsApp with the message ready,
    addressed to the pastor's number, and the visitor presses Send in WhatsApp themselves. */
@@ -395,6 +423,11 @@ document.getElementById("menu-btn").addEventListener("click", e => {
   e.currentTarget.setAttribute("aria-expanded", String(open));
 });
 document.getElementById("main").addEventListener("click", e => {
+  const ph = e.target.closest("[data-photo]");
+  if (ph) { showPhoto(Number(ph.dataset.photo)); return; }
+  const lb = e.target.closest("[data-lb]");
+  if (lb) { if (lb.dataset.lb === "close") document.getElementById("lightbox").close(); else showPhoto(lbIndex + Number(lb.dataset.lb)); return; }
+  if (e.target.id === "lightbox") { e.target.close(); return; }
   const tab = e.target.closest("[data-form]");
   if (tab) { renderForm(tab.dataset.form); return; }
   const d = e.target.closest("[data-dept]");
@@ -412,6 +445,8 @@ document.getElementById("main").addEventListener("input", e => {
   if (e.target.id === "q") runSearch(e.target.value);
 });
 document.getElementById("main").addEventListener("keydown", e => {
+  const box = document.getElementById("lightbox");
+  if (box && box.open && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { showPhoto(lbIndex + (e.key === "ArrowRight" ? 1 : -1)); return; }
   if (!e.target.matches('[role="tab"]') || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   const tabs = [...document.querySelectorAll('[role="tab"]')], i = tabs.indexOf(e.target);
   const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
