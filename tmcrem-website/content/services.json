@@ -1,0 +1,84 @@
+{
+  "services": [
+    {
+      "tag": {
+        "en": "Mon",
+        "yo": "Ajé"
+      },
+      "name": {
+        "en": "Hour of Immunisation",
+        "yo": "Wákàtí Àjẹsára"
+      },
+      "day": {
+        "en": "Every Monday",
+        "yo": "Ọjọ́ Ajé gbogbo"
+      },
+      "start": "06:00",
+      "end": "07:00"
+    },
+    {
+      "tag": {
+        "en": "Tue",
+        "yo": "Ìṣẹ́gun"
+      },
+      "name": {
+        "en": "Bible Study",
+        "yo": "Ẹ̀kọ́ Bíbélì"
+      },
+      "day": {
+        "en": "Every Tuesday",
+        "yo": "Ọjọ́ Ìṣẹ́gun gbogbo"
+      },
+      "start": "17:30",
+      "end": null
+    },
+    {
+      "tag": {
+        "en": "Wed",
+        "yo": "Ọjọ́rú"
+      },
+      "name": {
+        "en": "Voice of God",
+        "yo": "Ohùn Ọlọ́run"
+      },
+      "day": {
+        "en": "Every Wednesday",
+        "yo": "Ọjọ́rú gbogbo"
+      },
+      "start": "07:00",
+      "end": "09:00"
+    },
+    {
+      "tag": {
+        "en": "1st–3rd",
+        "yo": "1–3"
+      },
+      "name": {
+        "en": "Hour of Mercy",
+        "yo": "Wákàtí Àánú"
+      },
+      "day": {
+        "en": "1st, 2nd and 3rd day of every month",
+        "yo": "Ọjọ́ kìíní, ìkejì àti ìkẹta oṣù kọ̀ọ̀kan"
+      },
+      "start": "06:00",
+      "end": "07:00"
+    },
+    {
+      "tag": {
+        "en": "Fri",
+        "yo": "Ẹtì"
+      },
+      "name": {
+        "en": "Night Vigil",
+        "yo": "Àìsùn Òru"
+      },
+      "day": {
+        "en": "2nd and last Friday of every month",
+        "yo": "Ọjọ́ Ẹtì kejì àti èyí tó kẹ́yìn nínú oṣù"
+      },
+      "start": "23:00",
+      "end": "02:00"
+    }
+  ]
+}

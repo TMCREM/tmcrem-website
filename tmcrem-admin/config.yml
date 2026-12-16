@@ -1,0 +1,638 @@
+# TMCREM admin site settings (Sveltia CMS).
+# The admin is a SEPARATE Vercel project (Root Directory = tmcrem-admin), apart from the public website.
+# Every Save here creates a change in the GitHub project TMCREM/tmcrem-website,
+# and Vercel then updates the live website automatically, usually within a minute or two.
+# The sign-in address (backend.base_url) is set in index.html to this admin site's own address.
+# (Generated from a template: field groups are written out in full so any YAML reader understands them.)
+
+backend:
+  name: github
+  repo: TMCREM/tmcrem-website
+  branch: main
+  auth_endpoint: api/auth
+  commit_messages:
+    update: 'Admin: update {{collection}} / {{slug}}'
+    uploadMedia: 'Admin: upload {{path}}'
+    deleteMedia: 'Admin: delete {{path}}'
+site_url: https://tmcrem-website-tmcrem-website.vercel.app
+display_url: https://tmcrem-website-tmcrem-website.vercel.app
+logo:
+  src: https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png
+media_folder: tmcrem-website/images/uploads
+public_folder: /images/uploads
+collections:
+- name: website
+  label: Church website
+  description: Everything shown on the TMCREM website. Times are Ibadan time (WAT).
+  format: json
+  editor:
+    preview: false
+  files:
+  - name: services
+    label: Service times
+    file: tmcrem-website/content/services.json
+    fields:
+    - label: Services and programmes
+      name: services
+      widget: list
+      summary: '{{fields.name.en}} ({{fields.start}})'
+      fields:
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Service name
+        name: name
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Short day label (shown big on the home page, e.g. Mon, Fri, 1st–3rd)
+        name: tag
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: When (e.g. Every Monday, 2nd and last Friday of every month)
+        name: day
+      - widget: string
+        pattern:
+        - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        - Use 24-hour time, for example 06:00 or 23:00
+        hint: 24-hour Ibadan time, for example 06:00 for 6am or 23:00 for 11pm.
+        label: Start time
+        name: start
+      - widget: string
+        pattern:
+        - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        - Use 24-hour time, for example 06:00 or 23:00
+        hint: 24-hour Ibadan time, for example 06:00 for 6am or 23:00 for 11pm.
+        label: End time (optional)
+        name: end
+        required: false
+  - name: general
+    label: Church details, phone and social media
+    file: tmcrem-website/content/general.json
+    fields:
+    - label: Church
+      name: church
+      widget: object
+      fields:
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Church name
+        name: name
+      - label: Short name
+        name: short
+        widget: string
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Tagline
+        name: tagline
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Founders
+        name: founders
+      - label: Address
+        name: address
+        widget: string
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Landmark
+        name: landmark
+      - label: Google Maps link
+        name: mapsUrl
+        widget: string
+      - label: Time zone
+        name: timeZone
+        widget: hidden
+        default: Africa/Lagos
+    - label: Contact
+      name: contact
+      widget: object
+      fields:
+      - label: Pastor's phone (shown on the site, e.g. +234 803 826 4465)
+        name: phone
+        widget: string
+        required: false
+      - label: 'WhatsApp number: digits only, starting 234 (forms are sent here)'
+        name: whatsapp
+        widget: string
+        required: false
+        pattern:
+        - ^[0-9]{10,15}$
+        - Digits only, e.g. 2348038264465
+      - label: Email (optional)
+        name: email
+        widget: string
+        required: false
+    - label: Social media
+      name: socials
+      widget: list
+      summary: '{{fields.label}}'
+      fields:
+      - label: Type
+        name: id
+        widget: select
+        options:
+        - youtube
+        - facebook
+        - tiktok
+        - instagram
+        - x
+        - whatsapp
+      - label: Name shown
+        name: label
+        widget: string
+      - label: Handle shown
+        name: handle
+        widget: string
+        required: false
+      - label: Link
+        name: url
+        widget: string
+  - name: announcements
+    label: Announcements
+    file: tmcrem-website/content/announcements.json
+    fields:
+    - label: Announcements
+      name: announcements
+      widget: list
+      summary: '{{fields.title.en}} ({{fields.date}})'
+      fields:
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Title
+        name: title
+      - label: Message
+        name: body
+        widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+      - label: Date
+        name: date
+        widget: datetime
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - label: Show until (it disappears after this date)
+        name: until
+        widget: datetime
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+        required: false
+  - name: events
+    label: Events
+    file: tmcrem-website/content/events.json
+    fields:
+    - label: Events
+      name: events
+      widget: list
+      summary: '{{fields.title.en}} ({{fields.date}})'
+      fields:
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Event name
+        name: title
+      - label: Date
+        name: date
+        widget: datetime
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - widget: string
+        pattern:
+        - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        - Use 24-hour time, for example 06:00 or 23:00
+        hint: 24-hour Ibadan time, for example 06:00 for 6am or 23:00 for 11pm.
+        label: Start time
+        name: start
+        required: false
+      - widget: string
+        pattern:
+        - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        - Use 24-hour time, for example 06:00 or 23:00
+        hint: 24-hour Ibadan time, for example 06:00 for 6am or 23:00 for 11pm.
+        label: End time
+        name: end
+        required: false
+      - label: Location
+        name: location
+        widget: string
+        required: false
+      - label: Description
+        name: description
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+      - label: Registration link (optional)
+        name: registerUrl
+        widget: string
+        required: false
+  - name: sermons
+    label: Sermons
+    file: tmcrem-website/content/sermons.json
+    fields:
+    - label: Sermons
+      name: sermons
+      widget: list
+      summary: '{{fields.title}} ({{fields.date}})'
+      fields:
+      - label: Message title
+        name: title
+        widget: string
+      - label: Speaker
+        name: speaker
+        widget: string
+      - label: Series
+        name: series
+        widget: string
+        required: false
+      - label: Date preached
+        name: date
+        widget: datetime
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - label: YouTube or Facebook link
+        name: videoUrl
+        widget: string
+        required: false
+      - label: Audio link
+        name: audioUrl
+        widget: string
+        required: false
+  - name: live
+    label: Live stream
+    file: tmcrem-website/content/live.json
+    fields:
+    - label: Live stream
+      name: live
+      widget: object
+      fields:
+      - label: We are live now
+        name: isLive
+        widget: boolean
+        default: false
+        hint: Tick during a service, untick afterwards.
+      - label: YouTube embed link for the live video
+        name: embedUrl
+        widget: string
+        required: false
+        hint: 'Format: https://www.youtube-nocookie.com/embed/VIDEO_ID'
+      - label: YouTube channel link
+        name: youtube
+        widget: string
+      - label: Facebook page link
+        name: facebook
+        widget: string
+  - name: about
+    label: About, beliefs and photos
+    file: tmcrem-website/content/about.json
+    fields:
+    - label: About
+      name: about
+      widget: object
+      fields:
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Our mission
+        name: mission
+      - label: What we believe
+        name: beliefs
+        widget: list
+        summary: '{{fields.en}}'
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        - label: Demo text
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Our story
+        name: history
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: About the founders
+        name: foundersBio
+      - label: Church photo (About page)
+        name: churchPhoto
+        widget: image
+        required: false
+      - label: Founders' photo
+        name: foundersPhoto
+        widget: image
+        required: false
+  - name: departments
+    label: Departments
+    file: tmcrem-website/content/departments.json
+    fields:
+    - label: Departments
+      name: departments
+      widget: list
+      summary: '{{fields.name.en}}'
+      fields:
+      - label: Short id (lowercase, no spaces)
+        name: id
+        widget: string
+        pattern:
+        - ^[a-z0-9-]+$
+        - Lowercase letters, numbers and dashes only
+      - widget: object
+        collapsed: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+        - label: Yoruba
+          name: yo
+          widget: string
+          required: false
+        label: Department name
+        name: name
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Description
+        name: description
+      - label: When it meets
+        name: meets
+        widget: string
+        required: false
+  - name: visit
+    label: Plan a visit
+    file: tmcrem-website/content/visit.json
+    fields:
+    - label: Visit information
+      name: visit
+      widget: object
+      fields:
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: What to expect
+        name: whatToExpect
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Children and families
+        name: children
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Parking
+        name: parking
+      - widget: object
+        collapsed: false
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+        - label: Demo text (shows a 'to be edited' badge)
+          name: demo
+          widget: boolean
+          required: false
+          default: false
+        label: Accessibility
+        name: accessibility
+  - name: giving
+    label: Giving (OPay details)
+    file: tmcrem-website/content/giving.json
+    fields:
+    - label: Giving
+      name: giving
+      widget: object
+      hint: Shown to everyone who gives. Check every digit before saving.
+      fields:
+      - label: Bank
+        name: method
+        widget: string
+      - label: Account number
+        name: accountNumber
+        widget: string
+        pattern:
+        - ^[0-9]{10}$
+        - 10 digits
+      - label: Account name
+        name: accountName
+        widget: string
+      - label: Ways to give
+        name: categories
+        widget: list
+        summary: '{{fields.name.en}}'
+        fields:
+        - label: Id
+          name: id
+          widget: string
+        - widget: object
+          collapsed: false
+          fields:
+          - label: English
+            name: en
+            widget: string
+          - label: Yoruba
+            name: yo
+            widget: string
+            required: false
+          label: Name
+          name: name
+        - label: Suggested narration
+          name: narration
+          widget: string

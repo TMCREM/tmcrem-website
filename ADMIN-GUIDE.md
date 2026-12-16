@@ -1,0 +1,35 @@
+# TMCREM admin site guide
+
+The admin site is **separate from the public website**. Visitors to the website never see it, and it has its own address.
+Every Save in the admin site updates the public website automatically, usually within one or two minutes.
+
+## Who can sign in
+- **Super admin (Adejare Delight), the only admin.** Adejare signs in with the **TMCREM** GitHub account, which owns the website. This gives full control: editing every page, the one-time setup below, and adding or removing other people later if ever needed.
+- The pastor has no role on the admin site.
+- Adejare should keep the TMCREM account password safe and turn on two-step sign-in (GitHub > Settings > Password and authentication).
+
+## One-time setup (done once by Adejare)
+1. **Create the admin site on Vercel.** Signed in to Vercel, press **Add New > Project**, pick the GitHub project `tmcrem-website` again, and:
+   - Project name: `tmcrem-admin`
+   - Root Directory: press **Edit** and choose the `tmcrem-admin` folder
+   - Press **Deploy**. When it finishes, copy the address Vercel shows (it looks like `https://tmcrem-admin….vercel.app`). This is the admin site address. Keep it private.
+2. **Create the sign-in app on GitHub.** Signed in as TMCREM, open GitHub > Settings > Developer settings > OAuth Apps > **New OAuth App**:
+   - Application name: `TMCREM admin`
+   - Homepage URL: the admin site address from step 1
+   - Authorization callback URL: the admin site address followed by `/api/callback`
+   - Press **Register application**, then **Generate a new client secret**.
+3. **Give the two codes to the admin project on Vercel** (the `tmcrem-admin` project, not the website one). Open it > Settings > Environment Variables and add:
+   - `GITHUB_CLIENT_ID` = the Client ID from step 2
+   - `GITHUB_CLIENT_SECRET` = the client secret from step 2 (keep it private; do not send it to anyone)
+   Then go to Deployments and **Redeploy** the latest one.
+4. **Optional, only if another helper is ever needed.** Signed in as TMCREM, open the `tmcrem-website` repository on GitHub > Settings > Collaborators > **Add people**, enter their GitHub username, and send the invitation. Remove them from the same page. Today nobody else needs adding.
+
+## Using the admin site
+1. Open the admin site address and press **Sign In with GitHub**.
+2. Choose a section: Service times, Church details, Announcements, Events, Sermons, Live stream, About and photos, Departments, Plan a visit, Giving.
+3. Change the details and press **Save**.
+- Times are 24-hour Ibadan time: `06:00` is 6am and `23:00` is 11pm.
+- Text marked **Demo text** shows a "to be edited by the church" badge on the website. Untick it once the church approves the wording.
+- Yoruba boxes are optional. If left empty, the English text shows.
+- Photos: use the image fields under **About, beliefs and photos**.
+- During a live service, tick **We are live now** in Live stream, and untick it afterwards.
