@@ -29,6 +29,20 @@
         }
       }
     });
+
+    // Shortcut to the "Email subscribers" page, shown once signed in.
+    (function () {
+      var a = document.createElement("a");
+      a.href = "/email.html"; a.textContent = "\u2709 Email subscribers";
+      a.setAttribute("style", "position:fixed;left:16px;bottom:16px;z-index:9999;display:none;background:#D4AF37;color:#0B1F5B;font:600 15px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)");
+      document.body.appendChild(a);
+      var check = function () {
+        var t = null;
+        try { t = (JSON.parse(localStorage.getItem("sveltia-cms.user") || "{}") || {}).token; } catch (e) {}
+        a.style.display = t ? "inline-block" : "none";
+      };
+      check(); setInterval(check, 2000);
+    })();
   </script>
 </body>
 </html>
