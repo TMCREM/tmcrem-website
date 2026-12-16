@@ -1,4 +1,4 @@
-/* TMCREM website: renders pages from the content/*.json files (edited in the admin page at /admin)
+/* TMCREM website: renders pages from the content/*.json files (edited in the separate TMCREM admin site, folder tmcrem-admin/)
    and the interface words in js/strings.js. No build step needed. */
 const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving"];
 const startSite = () => {
