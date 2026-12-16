@@ -1,43 +1,43 @@
 {
   "about": {
     "mission": {
-      "demo": true,
       "en": "To raise worshippers who love God, live by His Word and walk in the power of the Holy Spirit, and to carry the message of Christ the Redeemer to Ibadan, Nigeria and the nations.",
-      "yo": "Láti gbé àwọn olùjọsìn dìde tí wọ́n fẹ́ràn Ọlọ́run, tí wọ́n ń gbé nípa Ọ̀rọ̀ Rẹ̀, tí wọ́n sì ń rìn nínú agbára Ẹ̀mí Mímọ́, àti láti gbé ìhìnrere Kristi Olùràpadà dé Ìbàdàn, Nàìjíríà àti gbogbo orílẹ̀-èdè."
+      "yo": "Láti gbé àwọn olùjọsìn dìde tí wọ́n fẹ́ràn Ọlọ́run, tí wọ́n ń gbé nípa Ọ̀rọ̀ Rẹ̀, tí wọ́n sì ń rìn nínú agbára Ẹ̀mí Mímọ́, àti láti gbé ìhìnrere Kristi Olùràpadà dé Ìbàdàn, Nàìjíríà àti gbogbo orílẹ̀-èdè.",
+      "demo": false
     },
     "beliefs": [
       {
-        "demo": true,
         "en": "We believe the Bible is the inspired Word of God.",
-        "yo": "A gbàgbọ́ pé Bíbélì ni Ọ̀rọ̀ Ọlọ́run tí a mí sí."
+        "yo": "A gbàgbọ́ pé Bíbélì ni Ọ̀rọ̀ Ọlọ́run tí a mí sí.",
+        "demo": false
       },
       {
-        "demo": true,
         "en": "We believe in one God: Father, Son and Holy Spirit.",
-        "yo": "A gbàgbọ́ nínú Ọlọ́run kan: Baba, Ọmọ àti Ẹ̀mí Mímọ́."
+        "yo": "A gbàgbọ́ nínú Ọlọ́run kan: Baba, Ọmọ àti Ẹ̀mí Mímọ́.",
+        "demo": false
       },
       {
-        "demo": true,
         "en": "We believe salvation comes through faith in Jesus Christ, our Redeemer.",
-        "yo": "A gbàgbọ́ pé ìgbàlà wá nípa ìgbàgbọ́ nínú Jésù Kristi, Olùràpadà wa."
+        "yo": "A gbàgbọ́ pé ìgbàlà wá nípa ìgbàgbọ́ nínú Jésù Kristi, Olùràpadà wa.",
+        "demo": false
       },
       {
-        "demo": true,
         "en": "We believe in prayer and in the power of the Holy Spirit to heal, deliver and transform lives.",
-        "yo": "A gbàgbọ́ nínú àdúrà àti agbára Ẹ̀mí Mímọ́ láti wòsàn, láti gbàlà àti láti yí ayé padà."
+        "yo": "A gbàgbọ́ nínú àdúrà àti agbára Ẹ̀mí Mímọ́ láti wòsàn, láti gbàlà àti láti yí ayé padà.",
+        "demo": false
       }
     ],
     "history": {
-      "demo": true,
       "en": "The Mission Of Christ Redeemer Ministry Int'l was founded by Pastor and Pastor Mrs. John Adejare Adebayo with a burden for worship, the Word and the power of God. From Odo Ona Elewe, Ibadan, the ministry continues to welcome families, pray for the community and share the good news of Jesus Christ.",
-      "yo": "Pásítọ̀ àti Pásítọ̀ (Ìyá) John Adejare Adebayo ni ó dá The Mission Of Christ Redeemer Ministry Int'l sílẹ̀ pẹ̀lú ẹrù ìjọsìn, Ọ̀rọ̀ àti agbára Ọlọ́run. Láti Odò Ọ̀nà Ẹlẹ́wẹ̀, Ìbàdàn, iṣẹ́ ìránṣẹ́ yìí ń bá a lọ láti kí àwọn ìdílé káàbọ̀, láti gbàdúrà fún àdúgbò àti láti wàásù ìhìnrere Jésù Kristi."
+      "yo": "Pásítọ̀ àti Pásítọ̀ (Ìyá) John Adejare Adebayo ni ó dá The Mission Of Christ Redeemer Ministry Int'l sílẹ̀ pẹ̀lú ẹrù ìjọsìn, Ọ̀rọ̀ àti agbára Ọlọ́run. Láti Odò Ọ̀nà Ẹlẹ́wẹ̀, Ìbàdàn, iṣẹ́ ìránṣẹ́ yìí ń bá a lọ láti kí àwọn ìdílé káàbọ̀, láti gbàdúrà fún àdúgbò àti láti wàásù ìhìnrere Jésù Kristi.",
+      "demo": false
     },
     "foundersBio": {
-      "demo": true,
       "en": "Pastor and Pastor Mrs. John Adejare Adebayo lead TMCREM together, serving the church family through prayer, teaching and pastoral care.",
-      "yo": "Pásítọ̀ àti Pásítọ̀ (Ìyá) John Adejare Adebayo jọ ń darí TMCREM, wọ́n ń sin ìdílé ìjọ nípa àdúrà, ẹ̀kọ́ àti ìtọ́jú olùṣọ́-àgùntàn."
+      "yo": "Pásítọ̀ àti Pásítọ̀ (Ìyá) John Adejare Adebayo jọ ń darí TMCREM, wọ́n ń sin ìdílé ìjọ nípa àdúrà, ẹ̀kọ́ àti ìtọ́jú olùṣọ́-àgùntàn.",
+      "demo": false
     },
     "churchPhoto": "",
-    "foundersPhoto": ""
+    "foundersPhoto": "/images/uploads/1000029524-01.jpeg"
   }
 }
