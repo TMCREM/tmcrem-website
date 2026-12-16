@@ -259,3 +259,21 @@ textarea{min-height:120px;resize:vertical}
 #lightbox figcaption{margin-top:10px;font-size:15px;color:#f1f5ff}
 #lightbox .lb-bar{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 #lightbox .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+
+/* Email updates signup (top of footer) */
+.signup{background:#123BC5;color:#fff;padding:36px 20px;border-bottom:4px solid #D4AF37}
+.signup>div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
+.signup h2{color:#fff;margin:0 0 6px;font-size:26px}
+.signup p{margin:0;color:#eef2ff}
+.signup label{display:block;font-weight:600;margin-bottom:6px;color:#fff}
+.signup .sub-row{display:flex;gap:10px}
+.signup input[type=email]{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:2px solid #fff;font-size:16px;color:#101828;background:#fff}
+#foot .signup .btn{background:#D4AF37;color:#0B1F5B;border:2px solid #D4AF37;white-space:nowrap}
+#foot .signup .btn:hover{background:#fff;border-color:#fff;color:#0B1F5B}
+.signup .sub-consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin:12px 0 4px;line-height:1.4}
+#foot .signup .sub-consent input{margin:1px 0 0;width:18px;height:18px;flex:none;padding:0}
+.signup .sub-consent a{color:#fff;text-decoration:underline}
+.signup #sub-captcha:not(:empty){margin-top:6px}
+.signup .sub-msg{margin-top:8px;font-weight:600;min-height:1.2em}
+.signup .sub-msg.bad{color:#ffe08a}
+@media (max-width:760px){.signup>div{grid-template-columns:1fr}.signup .sub-row{flex-direction:column}}
