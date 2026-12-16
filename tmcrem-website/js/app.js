@@ -73,6 +73,55 @@ const showPhoto = (i) => {
   if (!d.open) d.showModal();
 };
 
+/* Email updates signup (MailerLite form "Website signup", double opt-in). No password or key here: this is the form's public address. */
+const ML_ACTION = "https://assets.mailerlite.com/jsonp/2872395/forms/207012197828658527/subscribe";
+const ML_RECAPTCHA = "6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD";
+let capWidget = null, capLoading = false;
+const loadCaptcha = () => {
+  if (capWidget !== null || capLoading) return;
+  capLoading = true;
+  window.tmcremCaptchaReady = () => {
+    const box = document.getElementById("sub-captcha");
+    if (box && window.grecaptcha) capWidget = window.grecaptcha.render(box, { sitekey: ML_RECAPTCHA });
+  };
+  const sc = document.createElement("script");
+  sc.src = "https://www.google.com/recaptcha/api.js?onload=tmcremCaptchaReady&render=explicit&hl=" + (lang === "yo" ? "yo" : "en");
+  sc.async = true; document.head.appendChild(sc);
+};
+const signupBox = () => `<section class="signup" aria-labelledby="sub-h"><div>
+  <div><h2 id="sub-h">${t("subTitle")}</h2><p>${t("subText")}</p></div>
+  <form id="sub-form" novalidate>
+    <label for="sub-email">${t("subLabel")}</label>
+    <div class="sub-row"><input id="sub-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+    <button class="btn" type="submit">${t("subButton")}</button></div>
+    <label class="sub-consent"><input type="checkbox" id="sub-ok" required><span>${t("subConsent")} <a href="#privacy">${t("nav_privacy")}</a></span></label>
+    <div id="sub-captcha"></div>
+    <p id="sub-msg" class="sub-msg" role="status" aria-live="polite"></p>
+  </form></div></section>`;
+const subMsg = (k, bad) => { const m = document.getElementById("sub-msg"); m.textContent = t(k); m.classList.toggle("bad", !!bad); };
+const submitSignup = async (form) => {
+  const email = form.querySelector("#sub-email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return subMsg("subBadEmail", true);
+  if (!form.querySelector("#sub-ok").checked) return subMsg("subNeedConsent", true);
+  loadCaptcha();
+  const token = capWidget !== null && window.grecaptcha ? window.grecaptcha.getResponse(capWidget) : "";
+  if (!token) return subMsg("subNeedCaptcha", true);
+  const btn = form.querySelector("button[type=submit]"); btn.disabled = true; subMsg("subSending");
+  const fd = new FormData();
+  fd.append("fields[email]", email); fd.append("ml-submit", "1"); fd.append("anticsrf", "true"); fd.append("g-recaptcha-response", token);
+  let ok = true;
+  try {
+    const r = await fetch(ML_ACTION, { method: "POST", body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.success === false) ok = false;
+  } catch (e) {
+    // The browser may hide MailerLite's reply; the signup itself is still sent.
+  }
+  btn.disabled = false;
+  if (ok) { form.reset(); subMsg("subDone"); } else subMsg("subError", true);
+  try { window.grecaptcha.reset(capWidget); } catch (e) {}
+};
+
 /* Navigation */
 const NAV = ["home", "about", "services", "visit", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
 const ROUTES = [...NAV, "search", "privacy"];
@@ -268,7 +317,8 @@ const PAGES = {
   privacy: () => lang === "yo"
     ? `<section class="band"><div><h1>${t("privacyTitle")}</h1><p class="small">${t("yoDraft")}</p>
       <p>Ojú-ìwé yìí kò tọ́jú ohunkóhun tí o kọ. Nígbà tí o bá fi fọ́ọ̀mù ránṣẹ́, WhatsApp yóò ṣí pẹ̀lú iṣẹ́ rẹ, ìwọ fúnra rẹ ni yóò tẹ Send sí nọ́mbà pásítọ̀ (+234 803 826 4465). Èdè tí o yàn nìkan ni a ń rántí lórí ẹ̀rọ rẹ.</p>
-      <p>Pásítọ̀ àti àwọn alákòóso ìjọ nìkan ni yóò rí iṣẹ́ rẹ. A kì yóò fi hàn lórí ojú-ìwé yìí tàbí fún ẹlòmíì. O lè ní kí alákòóso ìjọ pa àlàyé rẹ rẹ́ nígbàkigbà nípa pípè tàbí kíkọ sí +234 803 826 4465 lórí WhatsApp.</p></div></section>`
+      <p>Pásítọ̀ àti àwọn alákòóso ìjọ nìkan ni yóò rí iṣẹ́ rẹ. A kì yóò fi hàn lórí ojú-ìwé yìí tàbí fún ẹlòmíì. O lè ní kí alákòóso ìjọ pa àlàyé rẹ rẹ́ nígbàkigbà nípa pípè tàbí kíkọ sí +234 803 826 4465 lórí WhatsApp.</p>
+      <p>Tí o bá forúkọ sílẹ̀ fún ìròyìn lórí ímeèlì, a máa fi àdírẹ́sì ímeèlì rẹ ránṣẹ́ sí MailerLite, iṣẹ́ ímeèlì tí ìjọ ń lò. Wọn yóò kọ́kọ́ ní kí o jẹ́rìí sí i. Ìlà láti yọ ara rẹ kúrò wà nínú gbogbo ímeèlì. Google reCAPTCHA ni a fi ń dí àwọn ìránṣẹ́ àìfẹ́.</p></div></section>`
     : `<section class="band"><div><h1>${t("privacyTitle")}</h1>
       <p class="lead">Draft notice for TMCREM to review with a qualified adviser.</p>
       <h2 style="font-size:24px">How the forms work</h2>
@@ -279,6 +329,8 @@ const PAGES = {
       <li><b>Who can see it:</b> only the pastor and the church's admins. Your details are not shown on the website or shared with anyone else.</li>
       <li><b>How long:</b> to be decided by the church.</li>
       <li><b>Deleting your details:</b> you can ask a church admin to delete your information at any time, for example by calling or sending a WhatsApp message to +234 803 826 4465.</li></ul>
+      <h2 style="font-size:24px">Email updates</h2>
+      <p>If you sign up for email updates, your email address is sent to MailerLite, the email service the church uses to send updates. You will get an email asking you to confirm first. Every update has an unsubscribe link, and you can also ask a church admin to remove you. The signup box uses Google reCAPTCHA to block spam; it only loads when you start typing your email. MailerLite's and Google's privacy terms apply.</p>
       <p class="small">The church should review this notice, including obligations under the Nigeria Data Protection Act 2023, with a qualified adviser. This page does not claim legal compliance.</p></div></section>`,
 
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
@@ -363,7 +415,8 @@ const renderNav = route => {
 };
 const H = { get lang() { return lang; }, has, S, t, L, esc, ext, pin, heroArt, fmtTime, fmtRange, fmtDate, servicesList, socialsChips, announcements, contactBlock };
 const renderFoot = () => {
-  document.getElementById("foot").innerHTML = `<div class="wrap">
+  capWidget = null; capLoading = false;
+  document.getElementById("foot").innerHTML = `${signupBox()}<div class="wrap">
     <div>${DESIGN ? `<img class="seal-f" src="images/logo-96.webp" width="84" height="84" alt="">` : ""}<h2>TMCREM</h2><p style="color:#fff;font-weight:600">${L(S.church.name)}</p><p>${L(S.church.tagline)}</p></div>
     <div><h2>${t("findUs")}</h2><p>${esc(S.church.address)}</p>${ext(S.church.mapsUrl, t("directions"), "")}</div>
     <div><h2>${t("menu")}</h2><ul>${[...NAV.slice(1), "privacy"].map(r => `<li><a href="#${r}">${t("nav_" + r)}</a></li>`).join("")}</ul></div>
@@ -452,6 +505,9 @@ document.getElementById("main").addEventListener("keydown", e => {
   const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
   n.focus(); renderForm(n.dataset.form);
 });
+const foot = document.getElementById("foot");
+foot.addEventListener("focusin", e => { if (e.target.id === "sub-email" || e.target.id === "sub-ok") loadCaptcha(); });
+foot.addEventListener("submit", e => { if (e.target.id === "sub-form") { e.preventDefault(); submitSignup(e.target); } });
 window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
 window.addEventListener("online", renderNotices);
 window.addEventListener("offline", renderNotices);
