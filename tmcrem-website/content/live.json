@@ -1,8 +1,8 @@
 {
   "live": {
+    "isLive": true,
+    "embedUrl": "",
     "youtube": "https://youtube.com/@tmcrem?si=PQEkDDgzWGiEhBoY",
-    "facebook": "https://www.facebook.com/share/1HMdZrYBW8/",
-    "isLive": false,
-    "embedUrl": null
+    "facebook": "https://www.facebook.com/share/1HMdZrYBW8/"
   }
 }
