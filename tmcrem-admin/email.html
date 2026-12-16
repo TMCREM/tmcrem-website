@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Email subscribers | TMCREM admin</title>
+  <link rel="icon" type="image/png" href="https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #101828; background: #F1F5FF; }
+    header { background: #0B1F5B; color: #fff; padding: 16px 20px; border-bottom: 4px solid #D4AF37; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 20px; }
+    header a { color: #D4AF37; font-weight: 600; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #dbe3f7; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid #c9d3ea; border-radius: 8px; background: #fff; }
+    textarea { min-height: 90px; }
+    .hint { color: #475467; font-size: 14px; margin: 4px 0 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { font: inherit; font-weight: 600; padding: 11px 18px; border-radius: 10px; border: 2px solid #123BC5; background: #fff; color: #123BC5; cursor: pointer; }
+    button.main { background: #123BC5; color: #fff; }
+    button.gold { background: #D4AF37; border-color: #D4AF37; color: #0B1F5B; }
+    button.danger { background: #B42318; border-color: #B42318; color: #fff; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { font-weight: 600; margin: 12px 0 0; min-height: 1.4em; }
+    #status.bad { color: #B42318; } #status.good { color: #067647; }
+    iframe { width: 100%; height: 620px; border: 1px solid #dbe3f7; border-radius: 12px; background: #F1F5FF; }
+    .summary { margin: 0 0 10px; }
+    .gate { text-align: center; padding: 40px 20px; }
+  </style>
+</head>
+<body>
+  <header><h1>Email subscribers</h1><a href="/">&larr; Back to editing the website</a></header>
+  <main id="app"></main>
+  <script>
+    var token = "";
+    try { token = (JSON.parse(localStorage.getItem("sveltia-cms.user") || "{}") || {}).token || ""; } catch (e) {}
+    var app = document.getElementById("app");
+    if (!token) {
+      app.innerHTML = '<div class="card gate"><p>Please sign in to the admin site first.</p><p><a href="/">Go to sign in</a></p></div>';
+    } else {
+      app.innerHTML =
+        '<div class="card"><p style="margin:0">This sends one email to everyone in the MailerLite group <b>Website subscribers</b>, listing the new announcements, events, sermons and gallery photos. Nothing is sent until you press a Send button.</p>' +
+        '<label for="days">What to include</label><select id="days"><option value="0">Everything new since the last email</option><option value="7">New in the last 7 days</option><option value="14">New in the last 14 days</option><option value="30">New in the last 30 days</option></select>' +
+        '<label for="subject">Email subject</label><input id="subject" maxlength="150" placeholder="New at TMCREM">' +
+        '<label for="note">Short message at the top (optional)</label><textarea id="note" maxlength="2000" placeholder="e.g. Join us this Friday for the night vigil!"></textarea>' +
+        '<div class="row"><button class="main" id="preview">Show preview</button></div><p id="status" role="status" aria-live="polite"></p></div>' +
+        '<div class="card" id="pv" hidden><p class="summary" id="summary"></p><iframe id="frame" title="Email preview"></iframe>' +
+        '<div class="row"><button class="gold" id="test">Send test to me (Test group)</button><button class="main" id="send">Send to all subscribers</button></div>' +
+        '<p class="hint">Tip: send a test first and check it on your phone.</p></div>';
+      var $ = function (id) { return document.getElementById(id); };
+      var setStatus = function (msg, kind) { var s = $("status"); s.textContent = msg; s.className = kind || ""; if (kind) s.scrollIntoView({ block: "nearest" }); };
+      var busy = function (on) { ["preview", "test", "send"].forEach(function (id) { var b = $(id); if (b) b.disabled = on; }); };
+      var subscribers = null, armed = false;
+      var call = function (action) {
+        busy(true);
+        return fetch("/api/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: JSON.stringify({ action: action, days: Number($("days").value), subject: $("subject").value, note: $("note").value })
+        }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; }); })
+          .finally(function () { busy(false); });
+      };
+      var resetSend = function () { armed = false; $("send").className = "main"; $("send").textContent = "Send to all subscribers" + (subscribers != null ? " (" + subscribers + ")" : ""); };
+      $("preview").onclick = function () {
+        setStatus("Getting what's new…");
+        call("preview").then(function (j) {
+          subscribers = j.subscribers;
+          if (!$("subject").value) $("subject").value = j.subject;
+          var since = new Date(j.since).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" });
+          $("summary").textContent = (j.count ? j.count + " new item" + (j.count > 1 ? "s" : "") : "Nothing new") + " since " + since + "." + (j.groupError ? " " + j.groupError : "");
+          $("frame").srcdoc = j.html;
+          $("pv").hidden = false; resetSend(); setStatus("");
+        }).catch(function (e) { setStatus(e.message, "bad"); });
+      };
+      $("test").onclick = function () {
+        setStatus("Sending test…");
+        call("test").then(function () { setStatus("Test sent to the Test group. Check your email in a minute or two.", "good"); })
+          .catch(function (e) { setStatus(e.message, "bad"); });
+      };
+      $("send").onclick = function () {
+        if (!armed) { armed = true; $("send").className = "danger"; $("send").textContent = "Yes, send it now" + (subscribers != null ? " to " + subscribers + " people" : ""); setStatus("Press the red button again to send to everyone.", ""); return; }
+        setStatus("Sending…");
+        call("send").then(function (j) { resetSend(); setStatus("Sent to " + (j.people != null ? j.people + " subscribers" : "all subscribers") + ".", "good"); })
+          .catch(function (e) { resetSend(); setStatus(e.message, "bad"); });
+      };
+      ["days", "subject", "note"].forEach(function (id) { $(id).addEventListener("input", function () { if (armed) resetSend(); }); });
+    }
+  </script>
+</body>
+</html>
