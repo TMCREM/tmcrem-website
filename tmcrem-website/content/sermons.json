@@ -1,3 +1,12 @@
 {
-  "sermons": []
+  "sermons": [
+    {
+      "title": "Hour of mercy day1",
+      "speaker": "Pastor John Adejare",
+      "series": "Day1",
+      "date": "2026-09-01",
+      "videoUrl": "https://youtu.be/_qfmZlqq_X4?si=qG71nHzIGdDOEdtC",
+      "audioUrl": ""
+    }
+  ]
 }
