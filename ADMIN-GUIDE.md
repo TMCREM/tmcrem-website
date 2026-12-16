@@ -4,10 +4,11 @@ The admin page is at **https://tmcrem-website-tmcrem-website.vercel.app/admin**.
 Every Save updates the live website automatically, usually within one or two minutes.
 
 ## Who can sign in
-- **Super admin (the pastor):** signs in with the **TMCREM** GitHub account, which owns the website. This account can add and remove admins.
-- **Admin (Adejare Delight):** signs in with their own free GitHub account after the pastor adds them (see below).
+- **Super admin (Adejare Delight), the only admin.** Adejare signs in with the **TMCREM** GitHub account, which owns the website. This gives full control: editing every page, the one-time setup below, and adding or removing other people later if ever needed.
+- The pastor has no role on the admin page.
+- Adejare should keep the TMCREM account password safe and turn on two-step sign-in (GitHub > Settings > Password and authentication).
 
-## One-time setup (done once by whoever manages the TMCREM GitHub account)
+## One-time setup (done once by Adejare, signed in as TMCREM)
 1. **Create the sign-in app on GitHub.** Signed in as TMCREM, open GitHub > Settings > Developer settings > OAuth Apps > **New OAuth App**:
    - Application name: `TMCREM admin`
    - Homepage URL: `https://tmcrem-website-tmcrem-website.vercel.app`
@@ -17,8 +18,7 @@ Every Save updates the live website automatically, usually within one or two min
    - `GITHUB_CLIENT_ID` = the Client ID from step 1
    - `GITHUB_CLIENT_SECRET` = the client secret from step 1 (keep it private; do not send it to anyone)
    Then go to Deployments and **Redeploy** the latest one.
-3. **Add the admin.** Adejare Delight creates a free account at github.com. Then, signed in as TMCREM, open the `tmcrem-website` repository > Settings > Collaborators > **Add people**, enter their GitHub username, and send the invitation. They accept it from their email.
-   To remove an admin later, use the same page.
+3. **Optional, only if another helper is ever needed.** Signed in as TMCREM, open the `tmcrem-website` repository > Settings > Collaborators > **Add people**, enter their GitHub username, and send the invitation. Remove them from the same page. Today nobody else needs adding.
 
 ## Using the admin page
 1. Open `/admin` and press **Sign In with GitHub**.
