@@ -4,28 +4,35 @@ The admin site is **separate from the public website**. Visitors to the website 
 Every Save in the admin site updates the public website automatically, usually within one or two minutes.
 
 ## Who can sign in
-- **Super admin (Adejare Delight), the only admin.** Adejare signs in with the **TMCREM** GitHub account, which owns the website. This gives full control: editing every page, the one-time setup below, and adding or removing other people later if ever needed.
+- **Super admin (Adejare Delight), the only admin.** Adejare signs in with their **Gmail**. Only Gmail addresses listed in the admin site's `ADMIN_EMAILS` setting on Vercel can get in; everyone else is turned away.
 - The pastor has no role on the admin site.
-- Adejare should keep the TMCREM account password safe and turn on two-step sign-in (GitHub > Settings > Password and authentication).
+- The **TMCREM** GitHub and Vercel accounts own the website. Keep their passwords safe and turn on two-step sign-in.
 
-## One-time setup (done once by Adejare)
-1. **Create the admin site on Vercel.** Signed in to Vercel, press **Add New > Project**, pick the GitHub project `tmcrem-website` again, and:
-   - Project name: `tmcrem-admin`
-   - Root Directory: press **Edit** and choose the `tmcrem-admin` folder
-   - Press **Deploy**. When it finishes, copy the address Vercel shows (it looks like `https://tmcrem-admin….vercel.app`). This is the admin site address. Keep it private.
-2. **Create the sign-in app on GitHub.** Signed in as TMCREM, open GitHub > Settings > Developer settings > OAuth Apps > **New OAuth App**:
-   - Application name: `TMCREM admin`
-   - Homepage URL: the admin site address from step 1
-   - Authorization callback URL: the admin site address followed by `/api/callback`
-   - Press **Register application**, then **Generate a new client secret**.
-3. **Give the two codes to the admin project on Vercel** (the `tmcrem-admin` project, not the website one). Open it > Settings > Environment Variables and add:
-   - `GITHUB_CLIENT_ID` = the Client ID from step 2
-   - `GITHUB_CLIENT_SECRET` = the client secret from step 2 (keep it private; do not send it to anyone)
-   Then go to Deployments and **Redeploy** the latest one.
-4. **Optional, only if another helper is ever needed.** Signed in as TMCREM, open the `tmcrem-website` repository on GitHub > Settings > Collaborators > **Add people**, enter their GitHub username, and send the invitation. Remove them from the same page. Today nobody else needs adding.
+## One-time setup
+1. **Admin site on Vercel** (done): project `tmcrem-admin`, Root Directory `tmcrem-admin`, address https://tmcrem-admin.vercel.app
+2. **Google sign-in.** At https://console.cloud.google.com (signed in with a church Gmail):
+   - Create a project called `TMCREM admin`.
+   - Open **Google Auth Platform** and press **Get started**. App name `TMCREM admin`, your Gmail as support email, Audience **External**, your Gmail as contact email, agree, **Create**.
+   - Open **Audience** > **Test users** > **Add users**, and add Adejare's Gmail.
+   - Open **Clients** > **Create client**. Type **Web application**, name `TMCREM admin`. Under **Authorized redirect URIs** add `https://tmcrem-admin.vercel.app/api/callback`. Press **Create** and keep the Client ID and Client secret.
+3. **Editing key on GitHub.** Signed in as TMCREM, open https://github.com/settings/personal-access-tokens/new:
+   - Token name `TMCREM admin site`. Expiration: **No expiration** (or the longest offered; renew it before it ends).
+   - Repository access: **Only select repositories** > `tmcrem-website`.
+   - Permissions > Repository permissions > **Contents: Read and write**.
+   - **Generate token** and keep it.
+4. **Settings on Vercel** (the `tmcrem-admin` project > Settings > Environment Variables, Production):
+   - `GOOGLE_CLIENT_ID` = Client ID from step 2
+   - `GOOGLE_CLIENT_SECRET` = Client secret from step 2
+   - `GITHUB_TOKEN` = the token from step 3
+   - `ADMIN_EMAILS` = Adejare's Gmail address (to allow more people later, separate addresses with commas)
+   - Delete the old `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Then **Redeploy**.
+   Keep all of these private; never send them to anyone.
+5. The old GitHub sign-in app (GitHub > Settings > Developer settings > OAuth Apps > TMCREM admin) is no longer needed and can be deleted.
+
+To remove someone's access, take their Gmail out of `ADMIN_EMAILS` and Redeploy. If a key ever leaks, delete the token on GitHub and make a new one.
 
 ## Using the admin site
-1. Open the admin site address and press **Sign In with GitHub**.
+1. Open https://tmcrem-admin.vercel.app and press **Sign in with Gmail**.
 2. Choose a section: Service times, Church details, Announcements, Events, Sermons, Live stream, About and photos, Departments, Plan a visit, Giving.
 3. Change the details and press **Save**.
 - Times are 24-hour Ibadan time: `06:00` is 6am and `23:00` is 11pm.

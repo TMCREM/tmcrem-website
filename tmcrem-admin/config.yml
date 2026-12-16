@@ -2,7 +2,7 @@
 # The admin is a SEPARATE Vercel project (Root Directory = tmcrem-admin), apart from the public website.
 # Every Save here creates a change in the GitHub project TMCREM/tmcrem-website,
 # and Vercel then updates the live website automatically, usually within a minute or two.
-# The sign-in address (backend.base_url) is set in index.html to this admin site's own address.
+# Sign-in is with Gmail (see index.html and api/). Only addresses in ADMIN_EMAILS (Vercel) get in.
 # (Generated from a template: field groups are written out in full so any YAML reader understands them.)
 
 backend:

@@ -6,29 +6,78 @@
   <meta name="robots" content="noindex, nofollow">
   <title>TMCREM admin</title>
   <link rel="icon" type="image/png" href="https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png">
-  <!-- Sveltia CMS: the editing screen. Settings are in config.yml next to this file. -->
-  <script>window.CMS_MANUAL_INIT = true;</script>
-  <script src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"></script>
+  <style>
+    #gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0;
+      background: #0B1F5B; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #gate .card { background: #fff; border-radius: 16px; padding: 36px 28px; width: min(360px, 90vw); text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35); border-top: 6px solid #D4AF37; }
+    #gate img { width: 96px; height: 96px; }
+    #gate h1 { font-size: 22px; color: #0B1F5B; margin: 14px 0 6px; }
+    #gate p { color: #475467; font-size: 15px; margin: 0 0 22px; }
+    #gate a.btn { display: inline-flex; align-items: center; gap: 10px; background: #123BC5; color: #fff; text-decoration: none;
+      font-weight: 600; padding: 13px 22px; border-radius: 10px; font-size: 16px; }
+    #gate a.btn:hover { background: #0B1F5B; }
+    #gate .gicon { background: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+    #gate .err { color: #B42318; background: #FEF3F2; border-radius: 8px; padding: 10px; font-size: 14px; margin: 0 0 18px; }
+  </style>
 </head>
 <body>
   <script>
-    // Sign-in runs through this admin site's own address, whatever Vercel names it.
-    CMS.init({
-      config: {
-        backend: {
-          name: "github",
-          repo: "TMCREM/tmcrem-website",
-          branch: "main",
-          base_url: location.origin,
-          auth_endpoint: "api/auth",
-          commit_messages: {
-            update: "Admin: update {{collection}} / {{slug}}",
-            uploadMedia: "Admin: upload {{path}}",
-            deleteMedia: "Admin: delete {{path}}"
+    // Signed in already? (Set by /api/callback after a Gmail sign-in that is on the allowed list.)
+    var signedIn = false;
+    try { signedIn = !!(JSON.parse(localStorage.getItem("sveltia-cms.user") || "{}") || {}).token; } catch (e) {}
+
+    if (!signedIn) {
+      var errors = {
+        not_allowed: "That Gmail account is not allowed to use this admin page.",
+        cancelled: "Sign-in was cancelled. Please try again.",
+        check_failed: "Sign-in check failed. Please try again.",
+        google_failed: "Google sign-in did not work. Please try again.",
+        not_set_up: "Gmail sign-in is not set up yet."
+      };
+      var code = new URLSearchParams(location.search).get("error");
+      var msg = code ? (errors[code] || "Sign-in failed. Please try again.") : "";
+      document.body.innerHTML =
+        '<div id="gate"><div class="card">' +
+        '<img src="https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png" alt="TMCREM logo">' +
+        '<h1>TMCREM admin</h1><p>Sign in to edit the church website.</p>' +
+        (msg ? '<div class="err" role="alert">' + msg + '</div>' : '') +
+        '<a class="btn" href="/api/auth"><span class="gicon"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">' +
+        '<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/>' +
+        '<path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/>' +
+        '<path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/>' +
+        '<path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>' +
+        'Sign in with Gmail</a></div></div>';
+      document.body.style.margin = "0";
+    } else {
+      // Open the editing screen (Sveltia CMS). Settings are in config.yml next to this file.
+      window.CMS_MANUAL_INIT = true;
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js";
+      s.onload = function () {
+        CMS.init({
+          config: {
+            backend: {
+              name: "github",
+              repo: "TMCREM/tmcrem-website",
+              branch: "main",
+              commit_messages: {
+                update: "Admin: update {{collection}} / {{slug}}",
+                uploadMedia: "Admin: upload {{path}}",
+                deleteMedia: "Admin: delete {{path}}"
+              }
+            }
           }
-        }
-      }
-    });
+        });
+      };
+      document.head.appendChild(s);
+      // After "Sign Out", go back to the Gmail sign-in screen instead of the editor's own sign-in options.
+      setInterval(function () {
+        var t = null;
+        try { t = (JSON.parse(localStorage.getItem("sveltia-cms.user") || "{}") || {}).token; } catch (e) {}
+        if (!t) location.replace("/");
+      }, 1000);
+    }
   </script>
 </body>
 </html>
