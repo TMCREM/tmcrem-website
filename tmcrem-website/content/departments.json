@@ -7,11 +7,11 @@
         "yo": "Ẹgbẹ́ Akọrin"
       },
       "description": {
-        "demo": true,
         "en": "Leads the congregation in worship through songs of praise, hymns and special ministrations at every service.",
-        "yo": "Ń darí ìjọ nínú ìjọsìn pẹ̀lú orin ìyìn, orin ìsìn àti ìránṣẹ́ pàtàkì ní gbogbo ìsìn."
+        "yo": "Ń darí ìjọ nínú ìjọsìn pẹ̀lú orin ìyìn, orin ìsìn àti ìránṣẹ́ pàtàkì ní gbogbo ìsìn.",
+        "demo": false
       },
-      "meets": null
+      "meets": ""
     },
     {
       "id": "media",
@@ -20,11 +20,11 @@
         "yo": "Ẹ̀ka Mídíà"
       },
       "description": {
-        "demo": true,
         "en": "Handles sound, live streaming on YouTube and Facebook, photography and the church's social media.",
-        "yo": "Ń bójú tó ohùn, ìgbóhùnsáfẹ́fẹ́ láàyè lórí YouTube àti Facebook, àwòrán àti ìkànnì àjọlò ìjọ."
+        "yo": "Ń bójú tó ohùn, ìgbóhùnsáfẹ́fẹ́ láàyè lórí YouTube àti Facebook, àwòrán àti ìkànnì àjọlò ìjọ.",
+        "demo": false
       },
-      "meets": null
+      "meets": ""
     },
     {
       "id": "ushering",
@@ -33,11 +33,11 @@
         "yo": "Ẹgbẹ́ Olùtọ́ni"
       },
       "description": {
-        "demo": true,
         "en": "Welcomes everyone at the door, helps people find seats and keeps services orderly.",
-        "yo": "Ń kí gbogbo ènìyàn káàbọ̀ ní ẹnu ọ̀nà, ń ran àwọn ènìyàn lọ́wọ́ láti rí ìjókòó, ó sì ń jẹ́ kí ìsìn lọ létòlétò."
+        "yo": "Ń kí gbogbo ènìyàn káàbọ̀ ní ẹnu ọ̀nà, ń ran àwọn ènìyàn lọ́wọ́ láti rí ìjókòó, ó sì ń jẹ́ kí ìsìn lọ létòlétò.",
+        "demo": false
       },
-      "meets": null
+      "meets": ""
     },
     {
       "id": "hospitality",
@@ -46,11 +46,11 @@
         "yo": "Ẹ̀ka Ìtọ́jú Àlejò"
       },
       "description": {
-        "demo": true,
         "en": "Cares for visitors and members with a warm welcome, refreshments and follow-up after services.",
-        "yo": "Ń tọ́jú àwọn àlejò àti ọmọ ìjọ pẹ̀lú ìkíni tọ̀yàyà, ìpanu àti ìbẹ̀wò lẹ́yìn ìsìn."
+        "yo": "Ń tọ́jú àwọn àlejò àti ọmọ ìjọ pẹ̀lú ìkíni tọ̀yàyà, ìpanu àti ìbẹ̀wò lẹ́yìn ìsìn.",
+        "demo": false
       },
-      "meets": null
+      "meets": ""
     }
   ]
 }
