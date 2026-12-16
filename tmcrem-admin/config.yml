@@ -247,6 +247,63 @@ collections:
         date_format: YYYY-MM-DD
         format: YYYY-MM-DD
         required: false
+  - name: gallery
+    label: Gallery (photos)
+    file: tmcrem-website/content/gallery.json
+    fields:
+    - label: Gallery
+      name: gallery
+      widget: object
+      fields:
+      - label: Short intro at the top of the Gallery page (optional)
+        name: intro
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba
+          name: yo
+          widget: text
+          required: false
+      - label: Photos
+        name: photos
+        widget: list
+        required: false
+        add_to_top: true
+        hint: Press Add to upload a photo. Big phone photos are made smaller automatically. Newest date shows first.
+        summary: '{{fields.album}} {{fields.date}}'
+        fields:
+        - label: Photo
+          name: image
+          widget: image
+          choose_url: false
+        - label: Caption (optional)
+          name: caption
+          widget: object
+          required: false
+          fields:
+          - label: English
+            name: en
+            widget: string
+            required: false
+          - label: Yoruba
+            name: yo
+            widget: string
+            required: false
+        - label: Album or occasion (optional, e.g. Night Vigil, Choir)
+          name: album
+          widget: string
+          required: false
+        - label: Date taken (optional)
+          name: date
+          widget: datetime
+          required: false
+          time_format: false
+          date_format: YYYY-MM-DD
+          format: YYYY-MM-DD
   - name: events
     label: Events
     file: tmcrem-website/content/events.json
@@ -636,3 +693,14 @@ collections:
         - label: Suggested narration
           name: narration
           widget: string
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      max_file_size: 25000000
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
