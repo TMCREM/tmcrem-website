@@ -326,3 +326,12 @@ textarea{min-height:120px;resize:vertical}
 .icon-btn.bell{font-size:20px}
 @media (max-width:430px){.top .tools{gap:2px}.top .icon-btn{min-width:38px;padding:0 3px}.icon-btn.bell{font-size:18px}}
 .push-box .push-off{background:transparent;color:#fff;border:2px solid #fff}
+
+/* Application and receipt forms */
+.narrow{max-width:760px}
+.two-f{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.two-f{grid-template-columns:1fr}}
+#join-f>div,#rc-f>div,.two-f>div{margin-bottom:14px}
+#join-f input:not([type=checkbox]),#join-f select,#join-f textarea,#rc-f input:not([type=checkbox]),#rc-f select{width:100%}
+#join-f .check,#rc-f .check{margin:6px 0 14px}
+.done h2{color:#067647;margin-top:0}

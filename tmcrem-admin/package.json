@@ -1,0 +1,8 @@
+{
+  "name": "tmcrem-admin",
+  "private": true,
+  "description": "TMCREM admin site. Static pages plus server functions in api/.",
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}

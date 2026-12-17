@@ -1,0 +1,8 @@
+{
+  "name": "tmcrem-website",
+  "private": true,
+  "description": "TMCREM church website. Static pages plus two small server functions in api/.",
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}

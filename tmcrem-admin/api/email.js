@@ -7,7 +7,9 @@
 //
 // Needs, in the tmcrem-admin Vercel project (Settings > Environment Variables):
 //   MAILERLITE_API_KEY  - from MailerLite > Integrations > API (keep private)
-// Optional: MAIL_FROM (sender email; default = the MailerLite account's own email), MAIL_FROM_NAME (default "TMCREM").
+// Optional: MAILERLITE_FROM (sender email verified in MailerLite; default = the MailerLite account's own email),
+// MAIL_FROM_NAME (default "TMCREM"). MAIL_FROM is the church Gmail used by the forms and is not used here,
+// because MailerLite does not accept Gmail addresses as a sender.
 //
 // MailerLite groups used: "Website subscribers" (everyone) and "Test" (just the church's own email, for trying it out).
 
@@ -122,10 +124,10 @@ const lastSent = async () => {
   } catch (e) { return null; }
 };
 const sender = async () => {
-  if (process.env.MAIL_FROM) return process.env.MAIL_FROM;
+  if (process.env.MAILERLITE_FROM) return process.env.MAILERLITE_FROM;
   const me = await ml("GET", "/account").catch(() => null);
   const email = me && me.data && (me.data.sender && me.data.sender.email || me.data.email);
-  if (!email) throw new Error("Please add MAIL_FROM (the church's sender email) in Vercel.");
+  if (!email) throw new Error("Please add MAILERLITE_FROM (a sender email verified in MailerLite) in Vercel.");
   return email;
 };
 
