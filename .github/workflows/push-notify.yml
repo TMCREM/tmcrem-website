@@ -1,0 +1,38 @@
+# Sends phone alerts (OneSignal web push) when Adejare posts something new in the admin site,
+# and each morning for that day's devotion. Needs the repository secret ONESIGNAL_API_KEY
+# and the App ID in tmcrem-website/content/push.json. Does nothing until both are set.
+name: Phone alerts
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tmcrem-website/content/announcements.json"
+      - "tmcrem-website/content/events.json"
+      - "tmcrem-website/content/sermons.json"
+      - "tmcrem-website/content/devotions.json"
+      - "tmcrem-website/content/gallery.json"
+  schedule:
+    - cron: "0 5 * * *" # 6:00 am in Ibadan: today's devotion
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phone-alerts
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send phone alerts for new posts
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: node .github/scripts/push-notify.mjs

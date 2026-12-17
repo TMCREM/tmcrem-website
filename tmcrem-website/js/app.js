@@ -1,6 +1,6 @@
 /* TMCREM website: renders pages from the content/*.json files (edited in the separate TMCREM admin site, folder tmcrem-admin/)
    and the interface words in js/strings.js. No build step needed. */
-const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving", "gallery", "devotions", "popup"];
+const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving", "gallery", "devotions", "popup", "push"];
 const startSite = () => {
 const S = window.SITE, STR = window.STRINGS;
 const LANG_KEY = "tmcrem-lang";
@@ -97,7 +97,50 @@ const signupBox = () => `<section class="signup" aria-labelledby="sub-h"><div>
     <label class="sub-consent"><input type="checkbox" id="sub-ok" required><span>${t("subConsent")} <a href="#privacy">${t("nav_privacy")}</a></span></label>
     <div id="sub-captcha"></div>
     <p id="sub-msg" class="sub-msg" role="status" aria-live="polite"></p>
-  </form></div></section>`;
+  </form>
+  <div id="push-box" class="push-box" hidden></div></div></section>`;
+/* Phone alerts (web push) through OneSignal. Nothing loads until the church's OneSignal App ID is in content/push.json.
+   New posts are sent to phones by the GitHub Action in .github/workflows/push-notify.yml. */
+const PUSH_APP_ID = () => ((S.push || {}).appId || "").trim();
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let pushReady = null;
+const loadPush = () => pushReady || (pushReady = new Promise(resolve => {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async OneSignal => {
+    try { await OneSignal.init({ appId: PUSH_APP_ID(), serviceWorkerPath: "OneSignalSDKWorker.js", allowLocalhostAsSecureOrigin: false }); resolve(OneSignal); }
+    catch (e) { resolve(null); }
+  });
+  const sc = document.createElement("script");
+  sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true;
+  sc.onerror = () => resolve(null);
+  document.head.appendChild(sc);
+}));
+const renderPush = async () => {
+  const box = document.getElementById("push-box");
+  if (!box || !PUSH_APP_ID()) return;
+  box.hidden = false;
+  const head = `<h3>🔔 ${t("pushTitle")}</h3><p>${t("pushText")}</p>`;
+  if (isIOS() && !isStandalone()) { box.innerHTML = head + `<p class="push-ios">${t("pushIOS")}</p>`; return; }
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) { box.innerHTML = head + `<p class="push-msg">${t("pushNoSupport")}</p>`; return; }
+  if (Notification.permission === "denied") { box.innerHTML = head + `<p class="push-msg">${t("pushBlocked")}</p>`; return; }
+  const OS = await loadPush();
+  const on = OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.optedIn;
+  box.innerHTML = head + (on
+    ? `<p class="push-msg">✓ ${t("pushOn")}</p>`
+    : `<button type="button" class="btn" id="push-btn">${t("pushButton")}</button><p class="push-msg" id="push-msg" role="status" aria-live="polite"></p>`);
+  if (OS && !box.dataset.watch) { box.dataset.watch = "1"; try { OS.User.PushSubscription.addEventListener("change", () => renderPush()); } catch (e) {} }
+};
+const askPush = async () => {
+  const msg = document.getElementById("push-msg");
+  const OS = await loadPush();
+  if (!OS) { if (msg) msg.textContent = t("subError"); return; }
+  try {
+    await OS.Notifications.requestPermission();
+    if (OS.User.PushSubscription.optedIn === false && Notification.permission === "granted") await OS.User.PushSubscription.optIn();
+  } catch (e) {}
+  renderPush();
+};
 const subMsg = (k, bad) => { const m = document.getElementById("sub-msg"); m.textContent = t(k); m.classList.toggle("bad", !!bad); };
 const submitSignup = async (form) => {
   const email = form.querySelector("#sub-email").value.trim();
@@ -403,7 +446,8 @@ const PAGES = {
     ? `<section class="band"><div><h1>${t("privacyTitle")}</h1><p class="small">${t("yoDraft")}</p>
       <p>Ojú-ìwé yìí kò tọ́jú ohunkóhun tí o kọ. Nígbà tí o bá fi fọ́ọ̀mù ránṣẹ́, WhatsApp yóò ṣí pẹ̀lú iṣẹ́ rẹ, ìwọ fúnra rẹ ni yóò tẹ Send sí nọ́mbà pásítọ̀ (+234 803 826 4465). Èdè tí o yàn nìkan ni a ń rántí lórí ẹ̀rọ rẹ.</p>
       <p>Pásítọ̀ àti àwọn alákòóso ìjọ nìkan ni yóò rí iṣẹ́ rẹ. A kì yóò fi hàn lórí ojú-ìwé yìí tàbí fún ẹlòmíì. O lè ní kí alákòóso ìjọ pa àlàyé rẹ rẹ́ nígbàkigbà nípa pípè tàbí kíkọ sí +234 803 826 4465 lórí WhatsApp.</p>
-      <p>Tí o bá forúkọ sílẹ̀ fún ìròyìn lórí ímeèlì, a máa fi àdírẹ́sì ímeèlì rẹ ránṣẹ́ sí MailerLite, iṣẹ́ ímeèlì tí ìjọ ń lò. Wọn yóò kọ́kọ́ ní kí o jẹ́rìí sí i. Ìlà láti yọ ara rẹ kúrò wà nínú gbogbo ímeèlì. Google reCAPTCHA ni a fi ń dí àwọn ìránṣẹ́ àìfẹ́.</p></div></section>`
+      <p>Tí o bá forúkọ sílẹ̀ fún ìròyìn lórí ímeèlì, a máa fi àdírẹ́sì ímeèlì rẹ ránṣẹ́ sí MailerLite, iṣẹ́ ímeèlì tí ìjọ ń lò. Wọn yóò kọ́kọ́ ní kí o jẹ́rìí sí i. Ìlà láti yọ ara rẹ kúrò wà nínú gbogbo ímeèlì. Google reCAPTCHA ni a fi ń dí àwọn ìránṣẹ́ àìfẹ́.</p>
+      <p>Tí o bá tan ìkìlọ̀ fóònù, búrọ́wúsà rẹ yóò fún OneSignal, iṣẹ́ ìfitónilétí ìjọ, ní kóòdù àìlórúkọ kí wọ́n lè fi ìkìlọ̀ ránṣẹ́ sí ẹ̀rọ náà. Ìjọ kò ní rí orúkọ tàbí nọ́ńbà fóònù rẹ. O lè pa á nígbàkigbà nínú ètò fóònù tàbí búrọ́wúsà rẹ.</p></div></section>`
     : `<section class="band"><div><h1>${t("privacyTitle")}</h1>
       <p class="lead">Draft notice for TMCREM to review with a qualified adviser.</p>
       <h2 style="font-size:24px">How the forms work</h2>
@@ -416,6 +460,7 @@ const PAGES = {
       <li><b>Deleting your details:</b> you can ask a church admin to delete your information at any time, for example by calling or sending a WhatsApp message to +234 803 826 4465.</li></ul>
       <h2 style="font-size:24px">Email updates</h2>
       <p>If you sign up for email updates, your email address is sent to MailerLite, the email service the church uses to send updates. You will get an email asking you to confirm first. Every update has an unsubscribe link, and you can also ask a church admin to remove you. The signup box uses Google reCAPTCHA to block spam; it only loads when you start typing your email. MailerLite's and Google's privacy terms apply.</p>
+      <p>If you turn on phone alerts, your browser gives the church's notification service, OneSignal, an anonymous code so it can send alerts to that device. The church does not get your name or phone number. You can turn alerts off at any time in your browser or phone settings. OneSignal's privacy terms apply.</p>
       <p class="small">The church should review this notice, including obligations under the Nigeria Data Protection Act 2023, with a qualified adviser. This page does not claim legal compliance.</p></div></section>`,
 
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
@@ -507,6 +552,7 @@ const renderFoot = () => {
     <div><h2>${t("menu")}</h2><ul>${[...NAV.slice(1), "privacy"].map(r => `<li><a href="#${r}">${t("nav_" + r)}</a></li>`).join("")}</ul></div>
     <div><h2>${t("followUs")}</h2><ul>${S.socials.map(s => `<li>${ext(s.url, esc(s.label), "")}</li>`).join("")}</ul></div>
   </div><p class="base">© ${new Date().getFullYear()} ${L(S.church.name)}. ${t("footerNote")}</p>`;
+  renderPush();
 };
 const renderNotices = () => {
   const n = [];
@@ -592,6 +638,7 @@ document.getElementById("main").addEventListener("keydown", e => {
 });
 const foot = document.getElementById("foot");
 foot.addEventListener("focusin", e => { if (e.target.id === "sub-email" || e.target.id === "sub-ok") loadCaptcha(); });
+foot.addEventListener("click", e => { if (e.target.closest("#push-btn")) askPush(); });
 foot.addEventListener("submit", e => { if (e.target.id === "sub-form") { e.preventDefault(); submitSignup(e.target); } });
 window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
 window.addEventListener("online", renderNotices);
