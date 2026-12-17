@@ -318,3 +318,10 @@ textarea{min-height:120px;resize:vertical}
 .push-box p{margin:0;flex:1 1 320px}
 .push-box .push-msg,.push-box .push-ios{font-weight:600;color:#fff}
 .push-box .push-ios{background:rgba(11,31,91,.45);border-left:4px solid #D4AF37;padding:10px 12px;border-radius:8px}
+
+.alerts-page{max-width:760px}
+.push-box.push-page{background:#123BC5;color:#fff;border-radius:16px;padding:22px;border-top:4px solid #D4AF37;margin:12px 0 26px}
+.push-page .btn{background:#D4AF37;color:#0B1F5B;border:2px solid #D4AF37}
+.alerts-how li{margin-bottom:8px}
+.icon-btn.bell{font-size:20px}
+@media (max-width:430px){.top .tools{gap:2px}.top .icon-btn{min-width:38px;padding:0 3px}.icon-btn.bell{font-size:18px}}

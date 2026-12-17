@@ -104,42 +104,57 @@ const signupBox = () => `<section class="signup" aria-labelledby="sub-h"><div>
 const PUSH_APP_ID = () => ((S.push || {}).appId || "").trim();
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-let pushReady = null;
+let pushReady = null, pushOS = null, pushOn = false, pushBusy = false;
 const loadPush = () => pushReady || (pushReady = new Promise(resolve => {
+  const done = v => { pushOS = v; resolve(v); };
+  setTimeout(() => done(null), 15000); // never leave the button waiting on a slow network
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async OneSignal => {
-    try { await OneSignal.init({ appId: PUSH_APP_ID(), safari_web_id: (S.push || {}).safariWebId || undefined, serviceWorkerPath: "OneSignalSDKWorker.js", allowLocalhostAsSecureOrigin: false }); resolve(OneSignal); }
-    catch (e) { resolve(null); }
+    try { await OneSignal.init({ appId: PUSH_APP_ID(), safari_web_id: (S.push || {}).safariWebId || undefined, serviceWorkerPath: "OneSignalSDKWorker.js" }); done(OneSignal); }
+    catch (e) { done(null); }
   });
   const sc = document.createElement("script");
   sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true;
-  sc.onerror = () => resolve(null);
+  sc.onerror = () => done(null);
   document.head.appendChild(sc);
 }));
-const renderPush = async () => {
-  const box = document.getElementById("push-box");
-  if (!box || !PUSH_APP_ID()) return;
-  box.hidden = false;
-  const head = `<h3>🔔 ${t("pushTitle")}</h3><p>${t("pushText")}</p>`;
-  if (isIOS() && !isStandalone()) { box.innerHTML = head + `<p class="push-ios">${t("pushIOS")}</p>`; return; }
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) { box.innerHTML = head + `<p class="push-msg">${t("pushNoSupport")}</p>`; return; }
-  if (Notification.permission === "denied") { box.innerHTML = head + `<p class="push-msg">${t("pushBlocked")}</p>`; return; }
+const pushState = () => {
+  if (isIOS() && !isStandalone()) return "ios";
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return "nosupport";
+  if (Notification.permission === "denied") return "blocked";
+  if (pushOn) return "on";
+  return "off";
+};
+const pushInner = () => {
+  const st = pushState(), head = `<h3>🔔 ${t("pushTitle")}</h3><p>${t("pushText")}</p>`;
+  if (st === "ios") return head + `<p class="push-ios">${t("pushIOS")}</p>`;
+  if (st === "nosupport") return head + `<p class="push-msg">${isIOS() ? t("pushOldIOS") : t("pushNoSupport")}</p>`;
+  if (st === "blocked") return head + `<p class="push-msg">${t("pushBlocked")}</p>`;
+  if (st === "on") return head + `<p class="push-msg">✓ ${t("pushOn")}</p>`;
+  return head + `<button type="button" class="btn push-btn"${pushBusy ? " disabled" : ""}>${pushBusy ? t("subSending") : t("pushButton")}</button><p class="push-msg" role="status" aria-live="polite"></p>`;
+};
+// Shows the alerts box straight away (footer and the Phone alerts page), then checks with OneSignal in the background.
+const renderPush = () => {
+  if (!PUSH_APP_ID()) return;
+  document.querySelectorAll(".push-box").forEach(b => { b.hidden = false; b.innerHTML = pushInner(); });
+  if (pushState() === "off" && Notification.permission === "granted" && !pushReady) syncPush();
+};
+const syncPush = async () => {
   const OS = await loadPush();
-  const on = OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.optedIn;
-  box.innerHTML = head + (on
-    ? `<p class="push-msg">✓ ${t("pushOn")}</p>`
-    : `<button type="button" class="btn" id="push-btn">${t("pushButton")}</button><p class="push-msg" id="push-msg" role="status" aria-live="polite"></p>`);
-  if (OS && !box.dataset.watch) { box.dataset.watch = "1"; try { OS.User.PushSubscription.addEventListener("change", () => renderPush()); } catch (e) {} }
+  try { pushOn = !!(OS && OS.User.PushSubscription.optedIn); } catch (e) {}
+  if (OS && !syncPush.watch) { syncPush.watch = 1; try { OS.User.PushSubscription.addEventListener("change", () => { pushOn = !!OS.User.PushSubscription.optedIn; renderPush(); }); } catch (e) {} }
+  renderPush();
 };
 const askPush = async () => {
-  const msg = document.getElementById("push-msg");
+  // Ask the phone first, right inside the tap (iPhone only shows the question during a tap).
+  let perm;
+  try { perm = await Notification.requestPermission(); } catch (e) { perm = Notification.permission; }
+  if (perm !== "granted") { renderPush(); return; }
+  pushBusy = true; renderPush();
   const OS = await loadPush();
-  if (!OS) { if (msg) msg.textContent = t("subError"); return; }
-  try {
-    await OS.Notifications.requestPermission();
-    if (OS.User.PushSubscription.optedIn === false && Notification.permission === "granted") await OS.User.PushSubscription.optIn();
-  } catch (e) {}
-  renderPush();
+  try { if (OS) { await OS.User.PushSubscription.optIn(); pushOn = !!OS.User.PushSubscription.optedIn; } } catch (e) {}
+  pushBusy = false; renderPush();
+  if (!pushOn) document.querySelectorAll(".push-box .push-msg").forEach(m => { m.textContent = t("pushRetry"); });
 };
 const subMsg = (k, bad) => { const m = document.getElementById("sub-msg"); m.textContent = t(k); m.classList.toggle("bad", !!bad); };
 const submitSignup = async (form) => {
@@ -244,7 +259,7 @@ const showPopup = () => {
 
 /* Navigation */
 const NAV = ["home", "about", "services", "visit", "devotion", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
-const ROUTES = [...NAV, "search", "privacy"];
+const ROUTES = [...NAV, "search", "privacy", "alerts"];
 
 const socialsChips = () => S.socials.map(s => ext(s.url, `${esc(s.label)} <span class="small" style="color:inherit;opacity:.8">${esc(s.handle)}</span>`)).join("");
 
@@ -463,10 +478,15 @@ const PAGES = {
       <p>If you turn on phone alerts, your browser gives the church's notification service, OneSignal, an anonymous code so it can send alerts to that device. The church does not get your name or phone number. You can turn alerts off at any time in your browser or phone settings. OneSignal's privacy terms apply.</p>
       <p class="small">The church should review this notice, including obligations under the Nigeria Data Protection Act 2023, with a qualified adviser. This page does not claim legal compliance.</p></div></section>`,
 
+  alerts: () => `<section class="band"><div class="alerts-page"><h1>${t("nav_alerts")}</h1>
+    <div class="push-box push-page" hidden></div>
+    <h2>${t("alertsHowTitle")}</h2>
+    <ul class="alerts-how"><li>${t("alertsHowAndroid")}</li><li>${t("alertsHowIOS")}</li><li>${t("alertsHowOff")}</li></ul>
+    <p>${t("alertsEmail")}</p></div></section>`,
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
 };
 
-const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", devotion: "nav_devotion", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
+const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", devotion: "nav_devotion", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy", alerts: "nav_alerts" };
 
 /* Forms: nothing is stored on the website. A completed form opens WhatsApp with the message ready,
    addressed to the pastor's number, and the visitor presses Send in WhatsApp themselves. */
@@ -549,7 +569,7 @@ const renderFoot = () => {
   document.getElementById("foot").innerHTML = `${signupBox()}<div class="wrap">
     <div>${DESIGN ? `<img class="seal-f" src="images/logo-96.webp" width="84" height="84" alt="">` : ""}<h2>TMCREM</h2><p style="color:#fff;font-weight:600">${L(S.church.name)}</p><p>${L(S.church.tagline)}</p></div>
     <div><h2>${t("findUs")}</h2><p>${esc(S.church.address)}</p>${ext(S.church.mapsUrl, t("directions"), "")}</div>
-    <div><h2>${t("menu")}</h2><ul>${[...NAV.slice(1), "privacy"].map(r => `<li><a href="#${r}">${t("nav_" + r)}</a></li>`).join("")}</ul></div>
+    <div><h2>${t("menu")}</h2><ul>${[...NAV.slice(1), "alerts", "privacy"].map(r => `<li><a href="#${r}">${t("nav_" + r)}</a></li>`).join("")}</ul></div>
     <div><h2>${t("followUs")}</h2><ul>${S.socials.map(s => `<li>${ext(s.url, esc(s.label), "")}</li>`).join("")}</ul></div>
   </div><p class="base">© ${new Date().getFullYear()} ${L(S.church.name)}. ${t("footerNote")}</p>`;
   renderPush();
@@ -589,6 +609,7 @@ const render = (focus) => {
   document.title = (TITLES[route] ? STR[lang][TITLES[route]] + " | " : "") + "TMCREM | " + S.church.name.en;
   if (route === "contact") renderForm(prefDept ? "interest" : "contact");
   if (route === "sermons") renderSermons("");
+  if (route === "alerts") renderPush();
   document.getElementById("nav").classList.remove("open");
   document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
   if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
@@ -638,7 +659,7 @@ document.getElementById("main").addEventListener("keydown", e => {
 });
 const foot = document.getElementById("foot");
 foot.addEventListener("focusin", e => { if (e.target.id === "sub-email" || e.target.id === "sub-ok") loadCaptcha(); });
-foot.addEventListener("click", e => { if (e.target.closest("#push-btn")) askPush(); });
+document.addEventListener("click", e => { if (e.target.closest(".push-btn")) askPush(); });
 foot.addEventListener("submit", e => { if (e.target.id === "sub-form") { e.preventDefault(); submitSignup(e.target); } });
 window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
 window.addEventListener("online", renderNotices);
