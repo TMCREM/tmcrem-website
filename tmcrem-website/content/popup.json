@@ -18,14 +18,11 @@
       }
     ],
     "buttonText": {
-      "en": "",
+      "en": "Learn more",
       "yo": ""
     },
     "buttonLink": "",
-    "footnote": {
-      "en": "",
-      "yo": ""
-    },
+    "footnote": null,
     "showFrom": "",
     "showUntil": ""
   }
