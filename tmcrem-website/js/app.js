@@ -108,7 +108,7 @@ let pushReady = null;
 const loadPush = () => pushReady || (pushReady = new Promise(resolve => {
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async OneSignal => {
-    try { await OneSignal.init({ appId: PUSH_APP_ID(), serviceWorkerPath: "OneSignalSDKWorker.js", allowLocalhostAsSecureOrigin: false }); resolve(OneSignal); }
+    try { await OneSignal.init({ appId: PUSH_APP_ID(), safari_web_id: (S.push || {}).safariWebId || undefined, serviceWorkerPath: "OneSignalSDKWorker.js", allowLocalhostAsSecureOrigin: false }); resolve(OneSignal); }
     catch (e) { resolve(null); }
   });
   const sc = document.createElement("script");
