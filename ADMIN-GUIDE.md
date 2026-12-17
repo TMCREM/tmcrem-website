@@ -33,3 +33,10 @@ Every Save in the admin site updates the public website automatically, usually w
 - Yoruba boxes are optional. If left empty, the English text shows.
 - Photos: use the image fields under **About, beliefs and photos**.
 - During a live service, tick **We are live now** in Live stream, and untick it afterwards.
+
+## Phone alerts (OneSignal)
+
+- Website visitors turn alerts on with the 🔔 bell (page `#alerts`), and can turn them off there too.
+- New announcements, events, sermons, gallery photos and devotions saved in the admin are sent automatically by the GitHub Action "Phone alerts" (repo secret `ONESIGNAL_API_KEY`). Devotions dated ahead go out at 6am on their day.
+- Extra alerts (Bible verse, devotion, prayer reminder, announcement): admin site → **🔔 Phone alerts** button (bottom left) → write, choose "send now" or a time up to 29 days ahead → press Send twice. Scheduled alerts can be cancelled on the same page.
+- Needs `ONESIGNAL_API_KEY` (same key as the GitHub secret) in the **tmcrem-admin** Vercel project → Settings → Environment Variables, then Redeploy.

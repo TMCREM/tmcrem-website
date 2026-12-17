@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Phone alerts | TMCREM admin</title>
+  <link rel="icon" type="image/png" href="https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #101828; background: #F1F5FF; }
+    header { background: #0B1F5B; color: #fff; padding: 16px 20px; border-bottom: 4px solid #D4AF37; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 20px; }
+    header a { color: #D4AF37; font-weight: 600; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #dbe3f7; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid #c9d3ea; border-radius: 8px; background: #fff; }
+    textarea { min-height: 90px; }
+    .hint { color: #475467; font-size: 14px; margin: 4px 0 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { font: inherit; font-weight: 600; padding: 11px 18px; border-radius: 10px; border: 2px solid #123BC5; background: #fff; color: #123BC5; cursor: pointer; }
+    button.main { background: #123BC5; color: #fff; }
+    button.gold { background: #D4AF37; border-color: #D4AF37; color: #0B1F5B; }
+    button.danger { background: #B42318; border-color: #B42318; color: #fff; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { font-weight: 600; margin: 12px 0 0; min-height: 1.4em; }
+    #status.bad { color: #B42318; } #status.good { color: #067647; }
+    iframe { width: 100%; height: 620px; border: 1px solid #dbe3f7; border-radius: 12px; background: #F1F5FF; }
+    .summary { margin: 0 0 10px; }
+    .gate { text-align: center; padding: 40px 20px; }
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li { border-top: 1px solid #e4e9f5; padding: 10px 0; display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+    .list b { display: block; } .list small { color: #475467; }
+    .pill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #F1F5FF; color: #123BC5; white-space: nowrap; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>Phone alerts</h1><a href="/">&larr; Back to editing the website</a></header>
+  <main id="app"></main>
+  <script>
+    var token = "";
+    try { token = (JSON.parse(localStorage.getItem("sveltia-cms.user") || "{}") || {}).token || ""; } catch (e) {}
+    var app = document.getElementById("app");
+    var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+    if (!token) {
+      app.innerHTML = '<div class="card gate"><p>Please sign in to the admin site first.</p><p><a href="/">Go to sign in</a></p></div>';
+    } else {
+      app.innerHTML =
+        '<div class="card"><p style="margin:0">Send a short alert to every phone and computer that turned on alerts on the website. People see it even when the website is closed, and tapping it opens the website.</p>' +
+        '<p class="hint">New events, announcements, sermons, photos and devotions you save in the admin are already sent automatically. Use this page for anything extra.</p>' +
+        '<div class="two"><div><label for="kind">Type</label><select id="kind"><option value="verse">Bible verse</option><option value="devotion">Devotion</option><option value="prayer">Prayer reminder</option><option value="announcement">Announcement</option></select></div>' +
+        '<div><label for="page">When they tap it, open</label><select id="page"><option value="">Home page</option><option value="#devotion">Daily devotion</option><option value="#events">Events</option><option value="#sermons">Sermons</option><option value="#live">Watch live</option><option value="#services">Service times</option><option value="#give">Give</option><option value="#gallery">Gallery</option><option value="#contact">Contact</option></select></div></div>' +
+        '<label for="title">Title (optional)</label><input id="title" maxlength="80" placeholder="TMCREM: Bible verse">' +
+        '<label for="message">Message</label><textarea id="message" maxlength="300" placeholder="e.g. The Lord is my shepherd; I shall not want. Psalm 23:1"></textarea><p class="hint"><span id="count">0</span>/300. Short is best: phones show about two lines.</p>' +
+        '<label for="when">Send at (Ibadan time, optional)</label><input id="when" type="datetime-local"><p class="hint">Leave empty to send now. You can schedule up to 29 days ahead, for example each morning\'s verse.</p>' +
+        '<div class="row"><button class="main" id="send">Send alert</button></div><p id="status" role="status" aria-live="polite"></p></div>' +
+        '<div class="card"><h2 style="margin:0 0 6px;font-size:18px">Recent and scheduled alerts</h2><ul class="list" id="list"><li>Loading…</li></ul></div>';
+      var $ = function (id) { return document.getElementById(id); };
+      var setStatus = function (msg, kind) { var s = $("status"); s.textContent = msg; s.className = kind || ""; };
+      var call = function (data) {
+        return fetch("/api/alerts", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(data) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; }); });
+      };
+      var fmt = function (ms) { return new Date(ms).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" }); };
+      var load = function () {
+        call({ action: "list" }).then(function (j) {
+          $("list").innerHTML = j.items.length ? j.items.map(function (n) {
+            var tag = n.canceled ? "Cancelled" : n.scheduled ? "Scheduled" : "Sent";
+            var extra = n.scheduled ? '<button class="danger" data-cancel="' + esc(n.id) + '">Cancel</button>' : "";
+            var stats = (!n.scheduled && !n.canceled && n.delivered != null) ? " · delivered to " + n.delivered + (n.clicked ? ", opened by " + n.clicked : "") : "";
+            return '<li><div><b>' + esc(n.title) + '</b>' + esc(n.text) + '<br><small>' + (n.sendAfter ? fmt(n.sendAfter) : "") + stats + '</small></div><div><span class="pill">' + tag + '</span> ' + extra + '</div></li>';
+          }).join("") : "<li>No alerts yet.</li>";
+        }).catch(function (e) { $("list").innerHTML = "<li>" + esc(e.message) + "</li>"; });
+      };
+      $("message").oninput = function () { $("count").textContent = $("message").value.length; };
+      var armed = false;
+      var reset = function () { armed = false; $("send").className = "main"; $("send").textContent = "Send alert"; };
+      ["kind", "page", "title", "message", "when"].forEach(function (id) { $(id).addEventListener("input", reset); });
+      $("send").onclick = function () {
+        if (!$("message").value.trim()) { setStatus("Please write the message.", "bad"); return; }
+        if (!armed) {
+          armed = true; $("send").className = "gold";
+          $("send").textContent = $("when").value ? "Yes, schedule it" : "Yes, send to everyone now";
+          setStatus("Press again to confirm."); return;
+        }
+        $("send").disabled = true; setStatus($("when").value ? "Scheduling…" : "Sending…");
+        call({ action: "send", kind: $("kind").value, page: $("page").value, title: $("title").value, message: $("message").value, when: $("when").value })
+          .then(function (j) {
+            setStatus(j.scheduled ? "Scheduled. It will go out at the time you chose." : "Sent" + (j.recipients != null ? " to " + j.recipients + " device" + (j.recipients === 1 ? "" : "s") : "") + ".", "good");
+            $("message").value = ""; $("title").value = ""; $("when").value = ""; $("count").textContent = "0"; load();
+          })
+          .catch(function (e) { setStatus(e.message, "bad"); })
+          .finally(function () { $("send").disabled = false; reset(); });
+      };
+      $("list").onclick = function (e) {
+        var b = e.target.closest("[data-cancel]"); if (!b) return;
+        b.disabled = true;
+        call({ action: "cancel", id: b.getAttribute("data-cancel") }).then(load).catch(function (er) { setStatus(er.message, "bad"); b.disabled = false; });
+      };
+      load();
+    }
+  </script>
+</body>
+</html>
