@@ -325,3 +325,4 @@ textarea{min-height:120px;resize:vertical}
 .alerts-how li{margin-bottom:8px}
 .icon-btn.bell{font-size:20px}
 @media (max-width:430px){.top .tools{gap:2px}.top .icon-btn{min-width:38px;padding:0 3px}.icon-btn.bell{font-size:18px}}
+.push-box .push-off{background:transparent;color:#fff;border:2px solid #fff}

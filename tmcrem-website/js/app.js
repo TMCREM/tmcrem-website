@@ -130,7 +130,7 @@ const pushInner = () => {
   if (st === "ios") return head + `<p class="push-ios">${t("pushIOS")}</p>`;
   if (st === "nosupport") return head + `<p class="push-msg">${isIOS() ? t("pushOldIOS") : t("pushNoSupport")}</p>`;
   if (st === "blocked") return head + `<p class="push-msg">${t("pushBlocked")}</p>`;
-  if (st === "on") return head + `<p class="push-msg">✓ ${t("pushOn")}</p>`;
+  if (st === "on") return head + `<p class="push-msg">✓ ${t("pushOn")}</p><button type="button" class="btn ghost push-off"${pushBusy ? " disabled" : ""}>${t("pushOffBtn")}</button>`;
   return head + `<button type="button" class="btn push-btn"${pushBusy ? " disabled" : ""}>${pushBusy ? t("subSending") : t("pushButton")}</button><p class="push-msg" role="status" aria-live="polite"></p>`;
 };
 // Shows the alerts box straight away (footer and the Phone alerts page), then checks with OneSignal in the background.
@@ -155,6 +155,13 @@ const askPush = async () => {
   try { if (OS) { await OS.User.PushSubscription.optIn(); pushOn = !!OS.User.PushSubscription.optedIn; } } catch (e) {}
   pushBusy = false; renderPush();
   if (!pushOn) document.querySelectorAll(".push-box .push-msg").forEach(m => { m.textContent = t("pushRetry"); });
+};
+const stopPush = async () => {
+  pushBusy = true; renderPush();
+  const OS = await loadPush();
+  try { if (OS) { await OS.User.PushSubscription.optOut(); pushOn = !!OS.User.PushSubscription.optedIn; } } catch (e) {}
+  pushBusy = false; renderPush();
+  if (!pushOn) document.querySelectorAll(".push-box .push-msg").forEach(m => { m.textContent = t("pushOffDone"); });
 };
 const subMsg = (k, bad) => { const m = document.getElementById("sub-msg"); m.textContent = t(k); m.classList.toggle("bad", !!bad); };
 const submitSignup = async (form) => {
@@ -659,7 +666,7 @@ document.getElementById("main").addEventListener("keydown", e => {
 });
 const foot = document.getElementById("foot");
 foot.addEventListener("focusin", e => { if (e.target.id === "sub-email" || e.target.id === "sub-ok") loadCaptcha(); });
-document.addEventListener("click", e => { if (e.target.closest(".push-btn")) askPush(); });
+document.addEventListener("click", e => { if (e.target.closest(".push-btn")) askPush(); if (e.target.closest(".push-off")) stopPush(); });
 foot.addEventListener("submit", e => { if (e.target.id === "sub-form") { e.preventDefault(); submitSignup(e.target); } });
 window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
 window.addEventListener("online", renderNotices);
