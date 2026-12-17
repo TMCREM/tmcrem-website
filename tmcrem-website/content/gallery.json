@@ -1,9 +1,13 @@
 {
   "gallery": {
-    "intro": {
-      "en": "",
-      "yo": ""
-    },
-    "photos": []
+    "intro": null,
+    "photos": [
+      {
+        "image": "/images/uploads/1002795086.webp",
+        "caption": null,
+        "album": "",
+        "date": ""
+      }
+    ]
   }
 }
