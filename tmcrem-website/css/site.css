@@ -306,3 +306,7 @@ textarea{min-height:120px;resize:vertical}
 #promo .promo-foot{margin:0;color:#c9d3ea;font-size:15px}
 #promo .promo-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}
 #promo .promo-x:focus-visible,#promo .promo-btn:focus-visible{outline:3px solid #D4AF37;outline-offset:3px}
+
+#promo a.promo-slot{color:#fff;text-decoration:none}
+#promo a.promo-slot:hover{background:rgba(212,175,55,.12)}
+#promo a.promo-slot span{font-size:19px}
