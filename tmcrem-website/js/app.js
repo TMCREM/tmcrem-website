@@ -1,6 +1,6 @@
 /* TMCREM website: renders pages from the content/*.json files (edited in the separate TMCREM admin site, folder tmcrem-admin/)
    and the interface words in js/strings.js. No build step needed. */
-const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving", "gallery"];
+const CONTENT_FILES = ["general", "services", "about", "visit", "departments", "events", "sermons", "announcements", "live", "giving", "gallery", "devotions", "popup"];
 const startSite = () => {
 const S = window.SITE, STR = window.STRINGS;
 const LANG_KEY = "tmcrem-lang";
@@ -122,8 +122,56 @@ const submitSignup = async (form) => {
   try { window.grecaptcha.reset(capWidget); } catch (e) {}
 };
 
+/* Daily devotion: today's (Ibadan date) or the most recent one before today. Future-dated ones stay hidden until their day. */
+const lagosToday = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const devotionList = () => (S.devotions || []).filter(d => d && d.date && has(d.title) && d.date <= lagosToday())
+  .sort((a, b) => b.date.localeCompare(a.date));
+const devotionView = (d, full) => `<article class="devo${full ? " full" : ""}">
+  <p class="kicker">${esc(fmtDate(d.date))}</p><h2>${L(d.title)}</h2>
+  ${d.scripture || has(d.verse) ? `<blockquote>${has(d.verse) ? `<p>${L(d.verse)}</p>` : ""}${d.scripture ? `<cite>${esc(d.scripture)}</cite>` : ""}</blockquote>` : ""}
+  ${full ? `${has(d.body) ? `<div class="devo-body">${L(d.body).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("")}</div>` : ""}
+  ${has(d.prayer) ? `<div class="devo-prayer"><h3>${t("devoPrayer")}</h3><p>${L(d.prayer)}</p></div>` : ""}
+  ${d.author ? `<p class="small">— ${esc(d.author)}</p>` : ""}` : `<a class="btn sm" href="#devotion">${t("devoRead")}</a>`}
+</article>`;
+const devotionTeaser = () => {
+  const d = devotionList()[0];
+  return d ? `<section class="band alt devo-teaser"><div><h2>${t("devoToday")}</h2>${devotionView(d, false)}</div></section>` : "";
+};
+
+/* Announcement pop-up (set in the admin site under "Pop-up announcement"). Shown once per visit, per version. */
+const popupKey = p => { let h = 0; const str = JSON.stringify(p); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return "tmcrem-popup-" + h; };
+const popupLive = () => {
+  const p = S.popup;
+  if (!p || !p.enabled || !has(p.title)) return null;
+  const today = lagosToday();
+  if (p.showFrom && today < p.showFrom) return null;
+  if (p.showUntil && today > p.showUntil) return null;
+  return p;
+};
+const showPopup = () => {
+  const p = popupLive();
+  if (!p) return;
+  const key = popupKey(p);
+  try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+  const d = document.createElement("dialog");
+  d.id = "promo"; d.setAttribute("aria-labelledby", "promo-h");
+  d.innerHTML = `<div class="promo-card"${p.image ? ` style="--promo-bg:url('${esc(p.image)}')"` : ""}>
+    <button type="button" class="promo-x" aria-label="${t("galleryClose")}">×</button>
+    <h2 id="promo-h">${L(p.title)}</h2>
+    ${has(p.text) ? `<p class="promo-text">${L(p.text)}</p>` : ""}
+    ${(p.slots || []).filter(x => has(x.label) || has(x.detail)).map(x => `<div class="promo-slot"><b>${L(x.label)}</b><span>${L(x.detail)}</span></div>`).join("")}
+    ${has(p.buttonText) && p.buttonLink ? `<a class="promo-btn" href="${esc(p.buttonLink)}"${/^https?:/.test(p.buttonLink) ? ' target="_blank" rel="noopener"' : ""}>${L(p.buttonText)}</a>` : ""}
+    ${has(p.footnote) ? `<p class="promo-foot">${L(p.footnote)}</p>` : ""}
+  </div>`;
+  document.body.appendChild(d);
+  const close = () => { try { sessionStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); };
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".promo-x") || e.target.closest(".promo-btn")) close(); });
+  d.addEventListener("cancel", e => { e.preventDefault(); close(); });
+  d.showModal();
+};
+
 /* Navigation */
-const NAV = ["home", "about", "services", "visit", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
+const NAV = ["home", "about", "services", "visit", "devotion", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
 const ROUTES = [...NAV, "search", "privacy"];
 
 const socialsChips = () => S.socials.map(s => ext(s.url, `${esc(s.label)} <span class="small" style="color:inherit;opacity:.8">${esc(s.handle)}</span>`)).join("");
@@ -149,7 +197,7 @@ const announcements = () => {
 
 const DESIGN = document.documentElement.dataset.design || "";
 const PAGES = {
-  home: () => window.HOMES && HOMES[DESIGN] ? HOMES[DESIGN](H) : PAGES.classic(),
+  home: () => (window.HOMES && HOMES[DESIGN] ? HOMES[DESIGN](H) : PAGES.classic()) + devotionTeaser(),
   classic: () => `
   <section class="hero" aria-labelledby="h1">
     <div class="in">
@@ -244,6 +292,14 @@ const PAGES = {
       : `<div class="empty"><p>${t("eventsEmpty")}</p><div class="chips" style="justify-content:center">${socialsChips()}</div></div>`}</div></section>`;
   },
 
+  devotion: () => {
+    const list = devotionList(), d = list[0];
+    return `<section class="band"><div><h1>${t("devoTitle")}</h1>
+      ${d ? devotionView(d, true) : `<div class="empty"><p>${t("devoEmpty")}</p></div>`}
+      ${list.length > 1 ? `<h2 style="margin-top:40px">${t("devoEarlier")}</h2><ul class="devo-list">${list.slice(1, 15).map((x, i) => `<li><details><summary><span class="small">${esc(fmtDate(x.date))}</span> ${L(x.title)}</summary>${devotionView(x, true)}</details></li>`).join("")}</ul>` : ""}
+    </div></section>`;
+  },
+
   gallery: () => {
     const g = S.gallery || {}, photos = galleryPhotos();
     return `
@@ -336,7 +392,7 @@ const PAGES = {
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
 };
 
-const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
+const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", devotion: "nav_devotion", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy" };
 
 /* Forms: nothing is stored on the website. A completed form opens WhatsApp with the message ready,
    addressed to the pastor's number, and the visitor presses Send in WhatsApp themselves. */
@@ -513,6 +569,7 @@ window.addEventListener("online", renderNotices);
 window.addEventListener("offline", renderNotices);
 
 applyLang(); renderFoot(); render(false);
+setTimeout(showPopup, 600);
 };
 
 /* Load the church content, then draw the site. */

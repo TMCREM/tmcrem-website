@@ -1,0 +1,26 @@
+{
+  "popup": {
+    "enabled": false,
+    "title": {
+      "en": "",
+      "yo": ""
+    },
+    "image": "",
+    "text": {
+      "en": "",
+      "yo": ""
+    },
+    "slots": [],
+    "buttonText": {
+      "en": "",
+      "yo": ""
+    },
+    "buttonLink": "",
+    "footnote": {
+      "en": "",
+      "yo": ""
+    },
+    "showFrom": "",
+    "showUntil": ""
+  }
+}

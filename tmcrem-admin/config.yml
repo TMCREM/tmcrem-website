@@ -88,6 +88,85 @@ collections:
         label: End time (optional)
         name: end
         required: false
+  - name: devotions
+    label: Daily devotion
+    file: tmcrem-website/content/devotions.json
+    description: Each devotion shows on its own date (Ibadan time). You can add several days ahead; they appear on their day.
+    fields:
+    - label: Devotions
+      name: devotions
+      widget: list
+      add_to_top: true
+      required: false
+      summary: '{{fields.date}}: {{fields.title.en}}'
+      fields:
+      - label: Date
+        name: date
+        widget: datetime
+        required: true
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - label: Title
+        name: title
+        widget: object
+        required: true
+        fields:
+        - label: English
+          name: en
+          widget: string
+          required: true
+        - label: Yoruba (optional)
+          name: yo
+          widget: string
+          required: false
+      - label: Bible reference (e.g. Psalm 23:1-3)
+        name: scripture
+        widget: string
+        required: false
+      - label: Bible verse text (optional)
+        name: verse
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: text
+          required: false
+      - label: Message
+        name: body
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: text
+          required: false
+      - label: Prayer (optional)
+        name: prayer
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: text
+          required: false
+      - label: Written by (optional)
+        name: author
+        widget: string
+        required: false
   - name: general
     label: Church details, phone and social media
     file: tmcrem-website/content/general.json
@@ -247,6 +326,130 @@ collections:
         date_format: YYYY-MM-DD
         format: YYYY-MM-DD
         required: false
+  - name: popup
+    label: Pop-up announcement
+    file: tmcrem-website/content/popup.json
+    description: A box that pops up when people open the website. Visitors see it once per visit and can close it with the X.
+    fields:
+    - label: Pop-up
+      name: popup
+      widget: object
+      fields:
+      - label: Show the pop-up
+        name: enabled
+        widget: boolean
+        default: false
+        hint: Untick to hide it at any time.
+      - label: Heading (e.g. Christmas Service)
+        name: title
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: string
+          required: false
+      - label: Background picture (optional)
+        name: image
+        widget: image
+        required: false
+        choose_url: false
+      - label: Short message
+        name: text
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: text
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: text
+          required: false
+      - label: Date and time boxes
+        name: slots
+        widget: list
+        required: false
+        summary: '{{fields.label.en}} {{fields.detail.en}}'
+        hint: One box per date, e.g. top line "WED, DEC 24", bottom line "6:00 PM".
+        fields:
+        - label: Top line (gold, e.g. FRI, DEC 26)
+          name: label
+          widget: object
+          required: false
+          fields:
+          - label: English
+            name: en
+            widget: string
+            required: false
+          - label: Yoruba (optional)
+            name: yo
+            widget: string
+            required: false
+        - label: Bottom line (e.g. 11:00 PM – 2:00 AM)
+          name: detail
+          widget: object
+          required: false
+          fields:
+          - label: English
+            name: en
+            widget: string
+            required: false
+          - label: Yoruba (optional)
+            name: yo
+            widget: string
+            required: false
+      - label: Button text (e.g. Learn more)
+        name: buttonText
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: string
+          required: false
+      - label: Button link
+        name: buttonLink
+        widget: string
+        required: false
+        hint: 'A page of this website like #events or #contact, or a full link starting with https://'
+      - label: Small line at the bottom (optional)
+        name: footnote
+        widget: object
+        required: false
+        fields:
+        - label: English
+          name: en
+          widget: string
+          required: false
+        - label: Yoruba (optional)
+          name: yo
+          widget: string
+          required: false
+      - label: Start showing on (optional)
+        name: showFrom
+        widget: datetime
+        required: false
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - label: Stop showing after (optional)
+        name: showUntil
+        widget: datetime
+        required: false
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+        hint: After this date the pop-up hides by itself.
   - name: gallery
     label: Gallery (photos)
     file: tmcrem-website/content/gallery.json
