@@ -1,8 +1,24 @@
 {
   "visit": {
-    "whatToExpect": null,
-    "children": null,
-    "parking": null,
-    "accessibility": null
+    "whatToExpect": {
+      "en": "Your First Visit With Us\nWe are delighted that you're considering worshipping with us at Mission of Christ Redeemer Ministry International.\nWhen you visit, you can expect:\nA Warm Welcome: Friendly members ready to receive you and make you feel at home.\nSpirit-Filled Worship: An atmosphere of praise, worship and heartfelt prayer.\nBiblical Teaching: Practical teachings and messages from God's Word to strengthen your faith.\nFellowship: An opportunity to connect, meet new people and become part of our church family.\nA Place for Everyone: Whether you're coming alone, with friends or with your family, you're welcome.\nCome with an open heart and expect an encounter with God.",
+      "yo": "",
+      "demo": false
+    },
+    "children": {
+      "en": "You Are Welcome Here!\nAt Mission of Christ Redeemer Ministry International, we believe church is more than a place of worship; it's a family. Whether you're visiting for the first time, coming with friends, or joining us with your family, there's a place for you here.\nWe look forward to welcoming you with love, warmth and open arms. Come as you are, worship with us, and experience the presence of God.\nYou belong here!",
+      "yo": "",
+      "demo": false
+    },
+    "parking": {
+      "en": "Convenient Parking for Visitors\nWe want your visit to be as comfortable and stress-free as possible. Parking arrangements are available for members and visitors attending our services and special programmes.\nOur team will be happy to guide you to the appropriate parking area when you arrive.\nWe look forward to having you worship with us!",
+      "yo": "",
+      "demo": false
+    },
+    "accessibility": {
+      "en": "Everyone Is Welcome\nAt Mission of Christ Redeemer Ministry International, we desire to make our church welcoming and accessible to everyone.\nWe are committed to making visitors, including elderly people, families with children and individuals with mobility challenges, feel comfortable during their visit.\nIf you require any special assistance, please speak with a member of our welcome team when you arrive. We will do our best to assist you.\nWe believe everyone deserves the opportunity to worship, fellowship and grow in God's presence.",
+      "yo": "",
+      "demo": false
+    }
   }
 }
