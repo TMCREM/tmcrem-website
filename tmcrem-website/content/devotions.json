@@ -1,3 +1,22 @@
 {
-  "devotions": []
+  "devotions": [
+    {
+      "date": "2026-12-17",
+      "title": {
+        "en": "Trust God in Every Season",
+        "yo": ""
+      },
+      "scripture": "Proverbs 3:5–6 (KJV)",
+      "verse": null,
+      "body": {
+        "en": "Life does not always go according to our plans. Sometimes, we face challenges, delays, and situations we cannot understand. But God wants us to trust Him even when we cannot see what lies ahead.\nDo not allow fear, worry, or uncertainty to weaken your faith. Remember that God sees what you cannot see, knows what you do not know, and has the power to guide your steps.\nToday, surrender your plans to Him and allow Him to lead you.\nPrayer:\nHeavenly Father, thank You for the gift of another day. Help me to trust You in every situation. Give me the strength to overcome challenges, the wisdom to make the right decisions, and the faith to follow Your direction. Let Your will be done in my life, in Jesus' name. Amen.",
+        "yo": ""
+      },
+      "prayer": {
+        "en": "Today's Declaration:\nI will not be led by fear or uncertainty. God is directing my steps, ordering my decisions, and guiding my future.",
+        "yo": ""
+      },
+      "author": "Pastor John Adejare Adebayo"
+    }
+  ]
 }
