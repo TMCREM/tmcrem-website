@@ -329,13 +329,18 @@ collections:
   - name: popup
     label: Pop-up announcement
     file: tmcrem-website/content/popup.json
-    description: A box that pops up when people open the website. Visitors see it once per visit and can close it with the X.
+    description: A box that pops up when people open the website (once per visit). If your own pop-up below is off, the website can show the newest announcements, events, sermons and today's devotion automatically.
     fields:
     - label: Pop-up
       name: popup
       widget: object
       fields:
-      - label: Show the pop-up
+      - label: Automatically show new posts (when your own pop-up is off)
+        name: autoLatest
+        widget: boolean
+        default: true
+        hint: Shows announcements from the last 14 days, events in the next 30 days, new sermons, and today's devotion.
+      - label: Show my own pop-up (below) instead
         name: enabled
         widget: boolean
         default: false

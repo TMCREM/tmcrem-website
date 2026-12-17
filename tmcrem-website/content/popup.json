@@ -1,5 +1,6 @@
 {
   "popup": {
+    "autoLatest": true,
     "enabled": false,
     "title": {
       "en": "",

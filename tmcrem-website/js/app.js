@@ -148,14 +148,43 @@ const popupLive = () => {
   if (p.showUntil && today > p.showUntil) return null;
   return p;
 };
+/* Automatic "What's new" pop-up: when the manual pop-up is off, show the newest things Adejare posted
+   (announcements, coming events, new sermons, today's devotion). Can be switched off in the admin site. */
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const shortDate = iso => { try { return new Date(iso + "T12:00:00Z").toLocaleDateString(locale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }); } catch (e) { return iso; } };
+const latestUpdates = () => {
+  const today = lagosToday(), recent = addDays(today, -14), soon = addDays(today, 30), items = [];
+  (S.announcements || []).filter(a => has(a.title) && (!a.until || a.until >= today) && (!a.date || a.date >= recent) && (!a.date || a.date <= today))
+    .forEach(a => items.push({ when: a.date || today, label: t("announcements"), title: L(a.title), link: "#home" }));
+  (S.events || []).filter(e => has(e.title) && e.date && e.date >= today && e.date <= soon)
+    .forEach(e => items.push({ when: e.date, label: t("nav_events") + " · " + shortDate(e.date), title: L(e.title) + (e.start ? ` · ${fmtTime(e.start)}` : ""), link: "#events", upcoming: true }));
+  (S.sermons || []).filter(x => x.title && x.date && x.date >= recent && x.date <= today)
+    .forEach(x => items.push({ when: x.date, label: t("nav_sermons"), title: esc(x.title), link: "#sermons" }));
+  const dv = devotionList()[0];
+  if (dv && dv.date === today) items.push({ when: today, label: t("devoToday"), title: L(dv.title), link: "#devotion" });
+  // Today's and coming events first by date, then the newest posts.
+  return items.sort((a, b) => (a.upcoming ? 0 : 1) - (b.upcoming ? 0 : 1) || (a.upcoming ? a.when.localeCompare(b.when) : b.when.localeCompare(a.when))).slice(0, 3);
+};
+const autoPopup = () => {
+  const cfg = S.popup || {};
+  if (cfg.autoLatest === false) return null;
+  const items = latestUpdates();
+  if (!items.length) return null;
+  return { auto: true, items };
+};
 const showPopup = () => {
-  const p = popupLive();
+  const p = popupLive() || autoPopup();
   if (!p) return;
-  const key = popupKey(p);
+  const key = popupKey(p.auto ? p.items.map(i => i.label + i.title) : p);
   try { if (sessionStorage.getItem(key)) return; } catch (e) {}
   const d = document.createElement("dialog");
   d.id = "promo"; d.setAttribute("aria-labelledby", "promo-h");
-  d.innerHTML = `<div class="promo-card"${p.image ? ` style="--promo-bg:url('${esc(p.image)}')"` : ""}>
+  d.innerHTML = p.auto ? `<div class="promo-card">
+    <button type="button" class="promo-x" aria-label="${t("galleryClose")}">×</button>
+    <h2 id="promo-h">${t("whatsNew")}</h2>
+    ${p.items.map(i => `<a class="promo-slot" href="${i.link}"><b>${esc(i.label)}</b><span>${i.title}</span></a>`).join("")}
+    <a class="promo-btn" href="${p.items[0].link}">${t("seeMore")}</a>
+  </div>` : `<div class="promo-card"${p.image ? ` style="--promo-bg:url('${esc(p.image)}')"` : ""}>
     <button type="button" class="promo-x" aria-label="${t("galleryClose")}">×</button>
     <h2 id="promo-h">${L(p.title)}</h2>
     ${has(p.text) ? `<p class="promo-text">${L(p.text)}</p>` : ""}
@@ -165,7 +194,7 @@ const showPopup = () => {
   </div>`;
   document.body.appendChild(d);
   const close = () => { try { sessionStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); };
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".promo-x") || e.target.closest(".promo-btn")) close(); });
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".promo-x") || e.target.closest(".promo-btn") || e.target.closest("a.promo-slot")) close(); });
   d.addEventListener("cancel", e => { e.preventDefault(); close(); });
   d.showModal();
 };
