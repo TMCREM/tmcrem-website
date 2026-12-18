@@ -40,3 +40,14 @@ Every Save in the admin site updates the public website automatically, usually w
 - New announcements, events, sermons, gallery photos and devotions saved in the admin are sent automatically by the GitHub Action "Phone alerts" (repo secret `ONESIGNAL_API_KEY`). Devotions dated ahead go out at 6am on their day.
 - Extra alerts (Bible verse, devotion, prayer reminder, announcement): admin site → **🔔 Phone alerts** button (bottom left) → write, choose "send now" or a time up to 29 days ahead → press Send twice. Scheduled alerts can be cancelled on the same page.
 - Needs `ONESIGNAL_API_KEY` (same key as the GitHub secret) in the **tmcrem-admin** Vercel project → Settings → Environment Variables, then Redeploy.
+
+## Forms: unit applications and donation receipts
+
+- Website: **Join a church unit** page (`#join`, from the Departments page buttons) and **Upload your receipt** on the Give page.
+- Submissions are stored privately in the church's Supabase project (tables `applications`, `receipts`; private bucket `receipts`). One-time setup: run `supabase-setup.sql` in Supabase → SQL Editor.
+- Admin site → **📋 Forms** (bottom left): view, open receipt files, Approve / Reject / Mark as reviewing, private notes, delete. Ticking "Email … about the decision" emails the person.
+- Emails are sent from the church Gmail. Environment variables, in **both** Vercel projects (tmcrem-website and tmcrem-admin):
+  - `SUPABASE_URL` (Supabase → Project Settings → API), `SUPABASE_SECRET_KEY` (secret key; keep private)
+  - `MAIL_FROM` (church Gmail address), `GMAIL_APP_PASSWORD` (Google app password; keep private)
+  - Then Redeploy each project.
+- The MailerLite "Email subscribers" page no longer uses `MAIL_FROM` (MailerLite does not accept Gmail senders). Optional `MAILERLITE_FROM` = a sender verified in MailerLite.

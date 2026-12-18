@@ -266,7 +266,7 @@ const showPopup = () => {
 
 /* Navigation */
 const NAV = ["home", "about", "services", "visit", "devotion", "departments", "events", "gallery", "sermons", "live", "give", "contact"];
-const ROUTES = [...NAV, "search", "privacy", "alerts"];
+const ROUTES = [...NAV, "search", "privacy", "alerts", "join"];
 
 const socialsChips = () => S.socials.map(s => ext(s.url, `${esc(s.label)} <span class="small" style="color:inherit;opacity:.8">${esc(s.handle)}</span>`)).join("");
 
@@ -372,7 +372,7 @@ const PAGES = {
   <section class="band"><div><h1>${t("deptTitle")}</h1><p class="lead">${t("deptText")}</p>
     <div class="grid" style="margin-top:20px">${S.departments.map(d => `
       <article class="card" id="dept-${esc(d.id)}"><h2 style="font-size:24px">${L(d.name)}</h2>${orPending(d.description, "pending_dept")}
-        <div class="actions" style="margin-top:14px"><a class="btn sm" href="#contact" data-dept="${esc(d.id)}">${t("interestBtn")}</a></div></article>`).join("")}
+        <div class="actions" style="margin-top:14px"><a class="btn sm" href="#join" data-dept="${esc(d.id)}">${t("interestBtn")}</a></div></article>`).join("")}
     </div></div></section>`,
 
   events: () => {
@@ -443,7 +443,8 @@ const PAGES = {
     </div></section>
     <section class="band alt"><div><h2>${t("giveCats")}</h2>
       <div class="grid">${g.categories.map(c => `<article class="card cat"><h3>${L(c.name)}</h3><p class="small">${t("narration")}</p><p><code>${esc(c.narration)}</code></p></article>`).join("")}</div>
-      <p class="warn" style="margin-top:20px">${t("giveSafety")}</p></div></section>`;
+      <p class="warn" style="margin-top:20px">${t("giveSafety")}</p></div></section>
+    <section class="band" id="receipt"><div class="narrow"><h2>${t("rcTitle")}</h2><p class="lead">${t("rcLead")}</p><div class="card" id="rc-wrap"></div></div></section>`;
   },
 
   contact: () => `
@@ -453,7 +454,7 @@ const PAGES = {
       <h2 style="margin-top:28px;font-size:24px">${t("followUs")}</h2><div class="chips">${socialsChips()}</div></div>
     <div class="card">
       <div class="tabs" role="tablist" aria-label="${t("contactTitle")}">
-        ${["contact", "prayer", "interest"].map((f, i) => `<button type="button" role="tab" id="tab-${f}" aria-controls="form-wrap" aria-selected="${i === 0}" data-form="${f}">${t(f === "contact" ? "formContact" : f === "prayer" ? "formPrayer" : "formInterest")}</button>`).join("")}
+        ${["contact", "prayer"].map((f, i) => `<button type="button" role="tab" id="tab-${f}" aria-controls="form-wrap" aria-selected="${i === 0}" data-form="${f}">${t(f === "contact" ? "formContact" : f === "prayer" ? "formPrayer" : "formInterest")}</button>`).join("")}
       </div>
       <div id="form-wrap" role="tabpanel"></div>
     </div>
@@ -466,14 +467,16 @@ const PAGES = {
 
   privacy: () => lang === "yo"
     ? `<section class="band"><div><h1>${t("privacyTitle")}</h1><p class="small">${t("yoDraft")}</p>
-      <p>Ojú-ìwé yìí kò tọ́jú ohunkóhun tí o kọ. Nígbà tí o bá fi fọ́ọ̀mù ránṣẹ́, WhatsApp yóò ṣí pẹ̀lú iṣẹ́ rẹ, ìwọ fúnra rẹ ni yóò tẹ Send sí nọ́mbà pásítọ̀ (+234 803 826 4465). Èdè tí o yàn nìkan ni a ń rántí lórí ẹ̀rọ rẹ.</p>
+      <p>Nígbà tí o bá fi iṣẹ́ tàbí ìbéèrè àdúrà ránṣẹ́, WhatsApp yóò ṣí pẹ̀lú iṣẹ́ rẹ, ìwọ fúnra rẹ ni yóò tẹ Send sí nọ́mbà pásítọ̀ (+234 803 826 4465). Ojú-ìwé yìí kò tọ́jú ẹ̀dà rẹ̀.</p>
+      <p>Ìwé ìbéèrè láti darapọ̀ mọ́ ẹ̀ka àti ìwé ẹ̀rí ọrẹ yàtọ̀: a máa tọ́jú wọn ní ìkọ̀kọ̀ nínú àkójọpọ̀ ìjọ lórí Supabase. Alákòóso ìjọ nìkan ló lè ṣí wọn. A máa fi ìjẹ́rìí ránṣẹ́ sí ímeèlì rẹ láti Gmail ìjọ.</p>
       <p>Pásítọ̀ àti àwọn alákòóso ìjọ nìkan ni yóò rí iṣẹ́ rẹ. A kì yóò fi hàn lórí ojú-ìwé yìí tàbí fún ẹlòmíì. O lè ní kí alákòóso ìjọ pa àlàyé rẹ rẹ́ nígbàkigbà nípa pípè tàbí kíkọ sí +234 803 826 4465 lórí WhatsApp.</p>
       <p>Tí o bá forúkọ sílẹ̀ fún ìròyìn lórí ímeèlì, a máa fi àdírẹ́sì ímeèlì rẹ ránṣẹ́ sí MailerLite, iṣẹ́ ímeèlì tí ìjọ ń lò. Wọn yóò kọ́kọ́ ní kí o jẹ́rìí sí i. Ìlà láti yọ ara rẹ kúrò wà nínú gbogbo ímeèlì. Google reCAPTCHA ni a fi ń dí àwọn ìránṣẹ́ àìfẹ́.</p>
       <p>Tí o bá tan ìkìlọ̀ fóònù, búrọ́wúsà rẹ yóò fún OneSignal, iṣẹ́ ìfitónilétí ìjọ, ní kóòdù àìlórúkọ kí wọ́n lè fi ìkìlọ̀ ránṣẹ́ sí ẹ̀rọ náà. Ìjọ kò ní rí orúkọ tàbí nọ́ńbà fóònù rẹ. O lè pa á nígbàkigbà nínú ètò fóònù tàbí búrọ́wúsà rẹ.</p></div></section>`
     : `<section class="band"><div><h1>${t("privacyTitle")}</h1>
       <p class="lead">Draft notice for TMCREM to review with a qualified adviser.</p>
       <h2 style="font-size:24px">How the forms work</h2>
-      <p>This website does not store anything you type. When you send a contact message, prayer request or department request, WhatsApp opens on your device with your message ready, addressed to the pastor's number (+234 803 826 4465). Nothing is sent until you press Send in WhatsApp yourself. WhatsApp's own privacy terms apply to messages sent there.</p>
+      <p>When you send a contact message or prayer request, WhatsApp opens on your device with your message ready, addressed to the pastor's number (+234 803 826 4465). Nothing is sent until you press Send in WhatsApp yourself, and the website does not keep a copy. WhatsApp's own privacy terms apply to messages sent there.</p>
+      <p>Unit applications and donation receipts are different: what you fill in (and the receipt file you upload) is stored privately in the church's database with Supabase, a secure cloud service. Only the church admin can open them, in the church's private admin site. We email you a confirmation from the church Gmail, and again when your application or receipt is reviewed.</p>
       <p>The site only remembers your language choice (English or Yoruba) in your own browser. There are no analytics, adverts or tracking cookies.</p>
       <ul><li><b>What we receive:</b> your name, any phone number or email you add, and your message or prayer request.</li>
       <li><b>Why:</b> only to respond to you, pray with you, or connect you with a department.</li>
@@ -490,12 +493,13 @@ const PAGES = {
     <h2>${t("alertsHowTitle")}</h2>
     <ul class="alerts-how"><li>${t("alertsHowAndroid")}</li><li>${t("alertsHowIOS")}</li><li>${t("alertsHowOff")}</li></ul>
     <p>${t("alertsEmail")}</p></div></section>`,
+  join: () => `<section class="band"><div class="narrow"><h1>${t("joinTitle")}</h1><p class="lead">${t("joinLead")}</p><div class="card" id="join-wrap"></div></div></section>`,
   notfound: () => `<section class="band"><div><h1>${t("notFound")}</h1><a class="btn" href="#home">${t("backHome")}</a></div></section>`
 };
 
-const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", devotion: "nav_devotion", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy", alerts: "nav_alerts" };
+const TITLES = { home: null, services: "nav_services", visit: "nav_visit", about: "nav_about", departments: "nav_departments", events: "nav_events", gallery: "nav_gallery", devotion: "nav_devotion", sermons: "nav_sermons", live: "nav_live", give: "nav_give", contact: "nav_contact", search: "nav_search", privacy: "nav_privacy", alerts: "nav_alerts", join: "joinTitle" };
 
-/* Forms: nothing is stored on the website. A completed form opens WhatsApp with the message ready,
+/* Contact and prayer forms: nothing is stored. A completed form opens WhatsApp with the message ready,
    addressed to the pastor's number, and the visitor presses Send in WhatsApp themselves. */
 let prefDept = "";
 const field = (id, label, type = "text", req = true) => `<div><label for="${id}">${t(label)}${req ? "" : ` <span class="small">(${t("optional")})</span>`}</label>${type === "textarea" ? `<textarea id="${id}" name="${id}" ${req ? "required" : ""}></textarea>` : `<input id="${id}" name="${id}" type="${type}" ${req ? "required" : ""} autocomplete="${id === "f-name" ? "name" : "off"}">`}</div>`;
@@ -533,6 +537,97 @@ const renderForm = kind => {
     st.className = "status";
     st.innerHTML = `<p style="margin:0 0 10px">${t("waReady")}</p><a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">${t("waOpen")}</a>`;
     try { window.open(url, "_blank", "noopener"); } catch (e) {}
+  });
+};
+
+/* Unit application and donation receipt forms: sent to api/submit.js, kept privately in the church's
+   Supabase and reviewed in the admin site (Forms). Nothing is shown publicly. */
+const inp = (id, label, type = "text", req = true, extra = "") => `<div><label for="${id}">${t(label)}${req ? "" : ` <span class="small">(${t("optional")})</span>`}</label>${type === "textarea"
+  ? `<textarea id="${id}" ${req ? "required" : ""} ${extra}></textarea>` : `<input id="${id}" type="${type}" ${req ? "required" : ""} ${extra}>`}</div>`;
+const formTail = (btn) => `<div class="hp" aria-hidden="true"><label for="x-web">Website</label><input id="x-web" tabindex="-1" autocomplete="off"></div>
+  <label class="check"><input type="checkbox" id="x-consent" required> <span>${t("storeConsent")} <a href="#privacy">${t("nav_privacy")}</a></span></label>
+  <div><button class="btn" type="submit">${t(btn)}</button></div><div id="x-status" role="status" aria-live="polite"></div>`;
+const xStatus = (msg, bad) => { const st = document.getElementById("x-status"); st.className = "status" + (bad ? " err" : ""); st.innerHTML = msg; };
+const xVal = id => (document.getElementById(id)?.value || "").trim();
+const xCheck = f => {
+  const bad = [...f.querySelectorAll("[required]")].find(el => el.type === "checkbox" ? !el.checked : el.type === "file" ? !el.files.length : !el.value.trim());
+  if (bad) { xStatus(t("required"), true); bad.focus(); return false; }
+  const em = f.querySelector('input[type="email"]');
+  if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())) { xStatus(t("subBadEmail"), true); em.focus(); return false; }
+  return true;
+};
+const xSend = async (f, data) => {
+  const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; xStatus(t("subSending"));
+  try {
+    const r = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, website: xVal("x-web") }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "server");
+    return j;
+  } catch (e) {
+    const k = { not_ready: "formNotReady", file_type: "rcBadType", file_size: "rcTooBig", missing: "required" }[e.message] || "subError";
+    xStatus(t(k), true); btn.disabled = false; return null;
+  }
+};
+const xDone = (wrap, title, j) => { wrap.innerHTML = `<div class="done"><h2>✓ ${t(title)}</h2><p>${t(j.emailed ? "doneEmailed" : "doneSaved")}</p><p class="small">${t("doneRef")} <b>${esc(j.ref)}</b></p><a class="btn sm ghost" href="#home">${t("backHome")}</a></div>`; wrap.scrollIntoView({ block: "center" }); };
+
+const renderJoin = () => {
+  const wrap = document.getElementById("join-wrap");
+  if (!wrap) return;
+  const depts = (S.departments || []).filter(d => has(d.name));
+  wrap.innerHTML = `<form id="join-f" novalidate>
+    ${inp("j-name", "fullName", "text", true, 'autocomplete="name" maxlength="120"')}
+    <div class="two-f">${inp("j-phone", "phone", "tel", true, 'autocomplete="tel" maxlength="40"')}${inp("j-email", "email", "email", true, 'autocomplete="email" maxlength="160"')}</div>
+    <div><label for="j-unit">${t("unit")}</label><select id="j-unit" required><option value="">${t("choose")}</option>${depts.map(d => `<option value="${esc(d.name.en)}" ${d.id === prefDept ? "selected" : ""}>${L(d.name)}</option>`).join("")}</select></div>
+    ${inp("j-exp", "experience", "textarea", false, 'maxlength="2000"')}
+    ${inp("j-reason", "reason", "textarea", true, 'maxlength="2000"')}
+    ${formTail("joinSend")}</form>`;
+  document.getElementById("join-f").addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target;
+    if (!xCheck(f)) return;
+    const j = await xSend(f, { kind: "application", name: xVal("j-name"), phone: xVal("j-phone"), email: xVal("j-email"), unit: xVal("j-unit"), experience: xVal("j-exp"), reason: xVal("j-reason") });
+    if (j) xDone(wrap, "joinDone", j);
+  });
+};
+
+// Photos are shrunk on the phone before sending (keeps uploads small on mobile data).
+const shrinkImage = file => new Promise((resolve, reject) => {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    resolve({ data: c.toDataURL("image/jpeg", 0.82).split(",")[1], type: "image/jpeg" });
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("file_type")); };
+  img.src = url;
+});
+const readB64 = file => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(",")[1]); r.onerror = reject; r.readAsDataURL(file); });
+const renderReceipt = () => {
+  const wrap = document.getElementById("rc-wrap");
+  if (!wrap) return;
+  const cats = ((S.giving || {}).categories || []).map(c => typeof c.name === "string" ? c.name : (c.name || {}).en).filter(Boolean);
+  const today = lagosToday();
+  wrap.innerHTML = `<form id="rc-f" novalidate>
+    ${inp("r-name", "fullName", "text", true, 'autocomplete="name" maxlength="120"')}
+    ${inp("r-email", "email", "email", true, 'autocomplete="email" maxlength="160"')}
+    <div class="two-f">${inp("r-amount", "rcAmount", "text", true, 'inputmode="decimal" maxlength="15" placeholder="5000"')}${inp("r-date", "rcDate", "date", true, `max="${today}"`)}</div>
+    <div><label for="r-purpose">${t("rcPurpose")}</label><input id="r-purpose" required maxlength="500" list="r-cats" placeholder="${esc(cats[0] || "")}"><datalist id="r-cats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></div>
+    <div><label for="r-file">${t("rcFile")}</label><input id="r-file" type="file" accept="image/*,application/pdf" required><p class="small">${t("rcFileHint")}</p></div>
+    ${formTail("rcSend")}</form>`;
+  document.getElementById("rc-f").addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target;
+    if (!xCheck(f)) return;
+    const amt = Number(xVal("r-amount").replace(/[^0-9.]/g, ""));
+    if (!(amt > 0)) { xStatus(t("rcBadAmount"), true); return; }
+    const file = document.getElementById("r-file").files[0];
+    let data, type;
+    try {
+      if (file.type === "application/pdf") { if (file.size > 3e6) throw new Error("file_size"); data = await readB64(file); type = "application/pdf"; }
+      else if (/^image\//.test(file.type) || /\.(heic|heif)$/i.test(file.name)) { ({ data, type } = await shrinkImage(file)); }
+      else throw new Error("file_type");
+    } catch (e) { xStatus(t(e.message === "file_size" ? "rcTooBig" : "rcBadType"), true); return; }
+    const j = await xSend(f, { kind: "receipt", name: xVal("r-name"), email: xVal("r-email"), amount: amt, date: xVal("r-date"), purpose: xVal("r-purpose"), file: data, fileType: type, fileName: file.name });
+    if (j) xDone(wrap, "rcDone", j);
   });
 };
 
@@ -614,7 +709,9 @@ const render = (focus) => {
   }
   renderNav(route); renderNotices();
   document.title = (TITLES[route] ? STR[lang][TITLES[route]] + " | " : "") + "TMCREM | " + S.church.name.en;
-  if (route === "contact") renderForm(prefDept ? "interest" : "contact");
+  if (route === "contact") renderForm("contact");
+  if (route === "join") renderJoin();
+  if (route === "give") renderReceipt();
   if (route === "sermons") renderSermons("");
   if (route === "alerts") renderPush();
   document.getElementById("nav").classList.remove("open");
@@ -643,7 +740,7 @@ document.getElementById("main").addEventListener("click", e => {
   const tab = e.target.closest("[data-form]");
   if (tab) { renderForm(tab.dataset.form); return; }
   const d = e.target.closest("[data-dept]");
-  if (d) { prefDept = d.dataset.dept; if (current() === "contact") renderForm("interest"); return; }
+  if (d) { prefDept = d.dataset.dept; if (current() === "join") renderJoin(); return; }
   const c = e.target.closest("[data-copy]");
   if (c) {
     const st = document.getElementById("copy-status");
@@ -668,7 +765,7 @@ const foot = document.getElementById("foot");
 foot.addEventListener("focusin", e => { if (e.target.id === "sub-email" || e.target.id === "sub-ok") loadCaptcha(); });
 document.addEventListener("click", e => { if (e.target.closest(".push-btn")) askPush(); if (e.target.closest(".push-off")) stopPush(); });
 foot.addEventListener("submit", e => { if (e.target.id === "sub-form") { e.preventDefault(); submitSignup(e.target); } });
-window.addEventListener("hashchange", () => { if (current() !== "contact") prefDept = ""; render(true); });
+window.addEventListener("hashchange", () => { if (current() !== "join") prefDept = ""; render(true); });
 window.addEventListener("online", renderNotices);
 window.addEventListener("offline", renderNotices);
 
