@@ -51,3 +51,11 @@ Every Save in the admin site updates the public website automatically, usually w
   - `MAIL_FROM` (church Gmail address), `GMAIL_APP_PASSWORD` (Google app password; keep private)
   - Then Redeploy each project.
 - The MailerLite "Email subscribers" page no longer uses `MAIL_FROM` (MailerLite does not accept Gmail senders). Optional `MAILERLITE_FROM` = a sender verified in MailerLite.
+
+## Church domain (Namecheap)
+
+- Website: https://www.themissionofchristredeemerministry.online (the plain domain redirects to www). Admin: https://admin.themissionofchristredeemerministry.online
+- DNS at Namecheap: A `@` → 216.198.79.1, CNAME `www` and CNAME `admin` → the values Vercel shows.
+- The old vercel.app addresses redirect to the new ones (vercel.json).
+- GitHub OAuth App (admin sign-in): Homepage URL `https://admin.themissionofchristredeemerministry.online`, callback `https://admin.themissionofchristredeemerministry.online/api/callback`.
+- OneSignal: Settings → Push & In-App → Web → Site URL `https://www.themissionofchristredeemerministry.online`. People who turned on alerts on the old address need to turn them on again.

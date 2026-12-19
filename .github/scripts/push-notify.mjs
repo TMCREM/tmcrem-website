@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const SITE = "https://tmcrem-website-tmcrem-website.vercel.app/";
+const SITE = "https://www.themissionofchristredeemerministry.online/";
 const DIR = "tmcrem-website/content/";
 const MAX = 3; // never send more than 3 alerts in one go
 const { ONESIGNAL_API_KEY: KEY, EVENT, BEFORE, AFTER } = process.env;

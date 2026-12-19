@@ -13,5 +13,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "tmcrem-admin.vercel.app"
+        }
+      ],
+      "destination": "https://admin.themissionofchristredeemerministry.online/:path*",
+      "permanent": true
+    }
   ]
 }

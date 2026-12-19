@@ -9,5 +9,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "tmcrem-website-tmcrem-website.vercel.app"
+        }
+      ],
+      "destination": "https://www.themissionofchristredeemerministry.online/:path*",
+      "permanent": true
+    }
   ]
 }
