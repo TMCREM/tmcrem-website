@@ -66,6 +66,7 @@ module.exports = async (req, res) => {
     return reply(400, { error: "unknown" });
   } catch (e) {
     console.error(e);
-    return reply(500, { error: "server" });
+    // A short reason (no secrets) so setup problems can be seen, e.g. "Storage error while saving (401)".
+    return reply(500, { error: "server", detail: String(e.message || e).slice(0, 240) });
   }
 };
