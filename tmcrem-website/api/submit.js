@@ -31,12 +31,12 @@ module.exports = async (req, res) => {
       const [saved] = await db("POST", "applications", row, "return=representation");
       const rows = [["Unit", row.unit], ["Name", row.full_name], ["Phone", row.phone], ["Email", row.email]];
       const msg = ["Thank you for applying to serve in the " + row.unit + " unit at TMCREM. We have received your application.", "A church admin will review it and get back to you. You will receive an email when your application status changes."];
-      let emailed = false;
+      let emailed = false, mail = mailReady() ? "sent" : "not_set";
       try {
         emailed = await sendMail({ to: row.email, subject: "TMCREM: we received your application", html: emailHtml("Application received", msg, rows), text: emailText("Application received", msg, rows) });
         await sendMail({ to: process.env.MAIL_FROM, replyTo: row.email, subject: `New unit application: ${row.full_name} (${row.unit})`, html: emailHtml("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Experience", row.experience || "-"], ["Reason", row.reason]]), text: emailText("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Reason", row.reason]]) });
-      } catch (e) { console.error("email failed", e.message); }
-      return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed });
+      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || e.responseCode || "error"); }
+      return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed, mail });
     }
 
     if (b.kind === "receipt") {
@@ -56,12 +56,12 @@ module.exports = async (req, res) => {
       const amount = "₦" + row.amount.toLocaleString("en-NG");
       const rows = [["Amount", amount], ["Payment date", row.paid_on], ["Purpose", row.purpose], ["Reference", saved.id.slice(0, 8).toUpperCase()]];
       const msg = [`Thank you, ${row.full_name}. We have received your proof of payment.`, "A church admin will check it against the church account and you will get an email once it is confirmed. God bless you."];
-      let emailed = false;
+      let emailed = false, mail = mailReady() ? "sent" : "not_set";
       try {
         emailed = await sendMail({ to: row.email, subject: "TMCREM: we received your payment receipt", html: emailHtml("Receipt received", msg, rows), text: emailText("Receipt received", msg, rows) });
         await sendMail({ to: process.env.MAIL_FROM, replyTo: row.email, subject: `New donation receipt: ${amount} from ${row.full_name}`, html: emailHtml("New donation receipt", ["Open the admin site > Forms to check and approve it."], [["Name", row.full_name], ["Email", row.email], ...rows]), text: emailText("New donation receipt", ["Open the admin site > Forms to check it."], rows) });
-      } catch (e) { console.error("email failed", e.message); }
-      return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed });
+      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || e.responseCode || "error"); }
+      return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed, mail });
     }
     return reply(400, { error: "unknown" });
   } catch (e) {
