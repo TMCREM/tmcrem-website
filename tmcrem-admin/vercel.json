@@ -16,6 +16,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tmcrem-admin.vercel.app"
+        }
+      ],
+      "destination": "https://admin.themissionofchristredeemerministry.online/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

@@ -36,6 +36,7 @@ create table if not exists public.receipts (
 alter table public.applications enable row level security;
 alter table public.receipts enable row level security;
 revoke all on public.applications, public.receipts from anon, authenticated;
+grant all on public.applications, public.receipts to service_role;
 
 -- Private folder for receipt files (max 5 MB, photos and PDFs only).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
