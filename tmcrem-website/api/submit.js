@@ -4,7 +4,7 @@
 // Then emails the person a confirmation and tells the church (from/to MAIL_FROM), if email is set up.
 // Only the admin site can read what is stored. See _lib.js for the Vercel settings needed.
 const crypto = require("crypto");
-const { sbReady, db, putFile, sendMail, emailHtml, emailText, mailReady } = require("./_lib");
+const { sbReady, db, putFile, sendMail, emailHtml, emailText, mailReady, mailUser, mailHint } = require("./_lib");
 
 const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
 const MAX_FILE = 3.2 * 1024 * 1024;
@@ -34,8 +34,8 @@ module.exports = async (req, res) => {
       let emailed = false, mail = mailReady() ? "sent" : "not_set";
       try {
         emailed = await sendMail({ to: row.email, subject: "TMCREM: we received your application", html: emailHtml("Application received", msg, rows), text: emailText("Application received", msg, rows) });
-        await sendMail({ to: process.env.MAIL_FROM, replyTo: row.email, subject: `New unit application: ${row.full_name} (${row.unit})`, html: emailHtml("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Experience", row.experience || "-"], ["Reason", row.reason]]), text: emailText("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Reason", row.reason]]) });
-      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || e.responseCode || "error"); }
+        await sendMail({ to: mailUser(), replyTo: row.email, subject: `New unit application: ${row.full_name} (${row.unit})`, html: emailHtml("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Experience", row.experience || "-"], ["Reason", row.reason]]), text: emailText("New unit application", ["Open the admin site > Forms to review it."], [...rows, ["Reason", row.reason]]) });
+      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || "error") + " " + String(e.responseCode || "") + (e.code === "EAUTH" ? " " + JSON.stringify(mailHint()) + " " + String(e.response || "").slice(0, 60) : ""); }
       return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed, mail });
     }
 
@@ -59,8 +59,8 @@ module.exports = async (req, res) => {
       let emailed = false, mail = mailReady() ? "sent" : "not_set";
       try {
         emailed = await sendMail({ to: row.email, subject: "TMCREM: we received your payment receipt", html: emailHtml("Receipt received", msg, rows), text: emailText("Receipt received", msg, rows) });
-        await sendMail({ to: process.env.MAIL_FROM, replyTo: row.email, subject: `New donation receipt: ${amount} from ${row.full_name}`, html: emailHtml("New donation receipt", ["Open the admin site > Forms to check and approve it."], [["Name", row.full_name], ["Email", row.email], ...rows]), text: emailText("New donation receipt", ["Open the admin site > Forms to check it."], rows) });
-      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || e.responseCode || "error"); }
+        await sendMail({ to: mailUser(), replyTo: row.email, subject: `New donation receipt: ${amount} from ${row.full_name}`, html: emailHtml("New donation receipt", ["Open the admin site > Forms to check and approve it."], [["Name", row.full_name], ["Email", row.email], ...rows]), text: emailText("New donation receipt", ["Open the admin site > Forms to check it."], rows) });
+      } catch (e) { console.error("email failed", e.message); mail = "failed: " + String(e.code || "error") + " " + String(e.responseCode || "") + (e.code === "EAUTH" ? " " + JSON.stringify(mailHint()) + " " + String(e.response || "").slice(0, 60) : ""); }
       return reply(200, { ok: true, ref: saved.id.slice(0, 8).toUpperCase(), emailed, mail });
     }
     return reply(400, { error: "unknown" });

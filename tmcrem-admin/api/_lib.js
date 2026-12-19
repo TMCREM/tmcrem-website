@@ -56,15 +56,21 @@ const deleteFile = async (path) => {
 };
 
 // Email through Gmail. Returns false (instead of failing) when email is not set up yet.
-const mailReady = () => !!(process.env.MAIL_FROM && process.env.GMAIL_APP_PASSWORD);
+// Tidy what was pasted into Vercel: spaces, quotes, or "Name <address>" around the Gmail address,
+// and spaces or quotes in the app password (Google shows it as four groups of four letters).
+const mailUser = () => { const v = String(process.env.MAIL_FROM || "").trim().replace(/^["']|["']$/g, ""); const m = v.match(/<([^>]+)>/); return (m ? m[1] : v).trim().toLowerCase(); };
+const mailPass = () => String(process.env.GMAIL_APP_PASSWORD || "").replace(/[\s"'\u00a0\u200b-]+/g, "");
+const mailReady = () => !!(mailUser() && mailPass());
+// Safe facts about the setup (no secrets), shown when Gmail refuses the login.
+const mailHint = () => { const u = mailUser(); return { domain: u.split("@")[1] || "(no @)", passLength: mailPass().length }; };
 let transport = null;
 const sendMail = async ({ to, subject, text, html, replyTo }) => {
   if (!mailReady() || !to) return false;
   if (!transport) {
     const nodemailer = require("nodemailer");
-    transport = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.MAIL_FROM, pass: process.env.GMAIL_APP_PASSWORD.replace(/\s+/g, "") } });
+    transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: mailUser(), pass: mailPass() } });
   }
-  await transport.sendMail({ from: `"${process.env.MAIL_FROM_NAME || "TMCREM"}" <${process.env.MAIL_FROM}>`, to, subject, text, html, replyTo });
+  await transport.sendMail({ from: `"${process.env.MAIL_FROM_NAME || "TMCREM"}" <${mailUser()}>`, to, subject, text, html, replyTo });
   return true;
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -81,4 +87,4 @@ ${rows && rows.length ? `<table role="presentation" cellpadding="6" cellspacing=
 </table></td></tr></table></body></html>`;
 const emailText = (title, paragraphs, rows) => [title, "", ...paragraphs, "", ...(rows || []).map(([k, v]) => `${k}: ${v}`), "", SITE].join("\n");
 
-module.exports = { SITE, sbReady, db, putFile, fileLink, deleteFile, mailReady, sendMail, emailHtml, emailText, esc };
+module.exports = { SITE, sbReady, db, putFile, fileLink, deleteFile, mailReady, mailUser, mailHint, sendMail, emailHtml, emailText, esc };
