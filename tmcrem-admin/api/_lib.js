@@ -8,7 +8,7 @@
 //   GMAIL_APP_PASSWORD   - 16-letter Google app password for that Gmail. Keep private.
 //   MAIL_FROM_NAME       - optional, default "TMCREM"
 
-const SITE = "https://tmcrem-website-tmcrem-website.vercel.app/";
+const SITE = "https://www.themissionofchristredeemerministry.online/";
 
 const sbReady = () => !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 const sbHeaders = (extra = {}) => {

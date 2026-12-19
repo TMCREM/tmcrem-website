@@ -14,7 +14,7 @@
 // MailerLite groups used: "Website subscribers" (everyone) and "Test" (just the church's own email, for trying it out).
 
 const REPO = "TMCREM/tmcrem-website";
-const SITE = "https://tmcrem-website-tmcrem-website.vercel.app";
+const SITE = "https://www.themissionofchristredeemerministry.online";
 const ML = "https://connect.mailerlite.com/api";
 const GROUPS = { all: "Website subscribers", test: "Test" };
 

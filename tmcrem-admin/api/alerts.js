@@ -10,7 +10,7 @@
 // Optional: ONESIGNAL_APP_ID (defaults to the church's app below).
 
 const REPO = "TMCREM/tmcrem-website";
-const SITE = "https://tmcrem-website-tmcrem-website.vercel.app/";
+const SITE = "https://www.themissionofchristredeemerministry.online/";
 const APP_ID = process.env.ONESIGNAL_APP_ID || "5a0e2f5b-fbe7-48f3-a158-ab53e741a0a4";
 const OS = "https://api.onesignal.com";
 const KINDS = { verse: "Bible verse", devotion: "Devotion", prayer: "Prayer reminder", announcement: "Announcement" };

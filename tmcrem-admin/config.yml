@@ -14,10 +14,10 @@ backend:
     update: 'Admin: update {{collection}} / {{slug}}'
     uploadMedia: 'Admin: upload {{path}}'
     deleteMedia: 'Admin: delete {{path}}'
-site_url: https://tmcrem-website-tmcrem-website.vercel.app
-display_url: https://tmcrem-website-tmcrem-website.vercel.app
+site_url: https://www.themissionofchristredeemerministry.online
+display_url: https://www.themissionofchristredeemerministry.online
 logo:
-  src: https://tmcrem-website-tmcrem-website.vercel.app/images/logo-192.png
+  src: https://www.themissionofchristredeemerministry.online/images/logo-192.png
 media_folder: tmcrem-website/images/uploads
 public_folder: /images/uploads
 collections:
